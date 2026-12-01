@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tes lettres de résiliation — Fantômes</title>
+<meta name="theme-color" content="#10242B">
+<style>
+:root{--ink:#10242B;--mark:#FFD84D;--paper:#EEF1F0;--white:#fff;--grey:#52646A;--line:#C9D2D3;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:18px;line-height:1.5;padding-bottom:40px}
+.wrap{max-width:34rem;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(1.8rem,7.5vw,2.5rem)}
+h2{font-size:1.4rem;margin-bottom:10px}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;min-height:56px}
+.top a{font-weight:700;text-decoration:none}
+.lead{color:var(--grey);margin-top:12px}
+.safe{border:2px solid var(--ink);border-radius:6px;background:var(--white);padding:14px 16px;margin-top:18px;font-size:1rem}
+section.blk{padding:28px 0;border-top:1px solid var(--line);margin-top:26px}
+label{display:block;font-weight:700;margin-top:16px;font-size:1rem}
+label span{font-weight:400;color:var(--grey)}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:6px;padding:12px 14px;margin-top:6px;min-height:52px}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.radio{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:10px;min-height:44px}
+.radio input{width:22px;height:22px;margin-top:3px;accent-color:var(--ink)}
+.pickwrap{position:relative;margin-top:14px}
+.pickwrap input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pickwrap:focus-within .pick{outline:3px solid var(--ink);outline-offset:3px}
+.btn,.pick{display:block;width:100%;text-align:center;background:var(--mark);color:var(--ink);font:inherit;font-weight:700;font-size:1.05rem;text-decoration:none;padding:15px 18px;border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);min-height:54px;cursor:pointer}
+.btn.alt,.chip{background:var(--white)}
+.btn:active,.pick:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.chips{display:grid;gap:10px;margin-top:14px}
+.chip{font:inherit;text-align:left;border:2px solid var(--ink);border-radius:6px;padding:12px 14px;min-height:52px;cursor:pointer;color:var(--ink)}
+.chip small{display:block;color:var(--grey)}
+.msg{margin-top:14px;padding:12px 14px;border-left:6px solid var(--ink);background:var(--white);font-size:1rem}
+.small{font-size:.9rem;color:var(--grey)}
+#paper{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:22px 20px;font-family:var(--serif);font-size:1rem;line-height:1.6;white-space:pre-wrap;word-wrap:break-word;margin-top:14px}
+.ph{background:var(--mark);padding:0 3px}
+.acts{display:grid;gap:12px;margin-top:16px}
+ul.tips{padding-left:20px;margin-top:8px}
+ul.tips li{margin-top:10px}
+footer{padding:26px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);border-top:1px solid var(--line);margin-top:28px}
+[hidden]{display:none!important}
+@media print{
+  body{background:#fff;padding:0}
+  body *{visibility:hidden}
+  #paper,#paper *{visibility:visible}
+  #paper{position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0}
+  .ph{background:none}
+}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a href="/">Fantômes</a></div>
+  <h1>Tes lettres de résiliation.</h1>
+  <p class="lead">Une lettre par prélèvement : tu remplis tes coordonnées, elle s’écrit toute seule. Tu la copies ou tu l’imprimes.</p>
+  <div class="safe"><strong>Tout reste sur ton téléphone.</strong> Ni ton relevé, ni ton adresse ne sont envoyés ou enregistrés.</div>
+
+  <section class="blk" style="border-top:0;margin-top:10px;padding-bottom:6px">
+    <h2>1. Choisis le prélèvement</h2>
+    <p class="small">Facultatif : dépose ton relevé (CSV) pour voir tes prélèvements actifs et les choisir d’un geste. Sinon, écris le nom du service à l’étape 2.</p>
+    <div class="pickwrap"><span class="pick" style="background:var(--white)">Déposer mon relevé (CSV)</span><input id="f" type="file" accept=".csv,.txt,text/csv,text/plain,application/vnd.ms-excel" aria-label="Déposer mon relevé au format CSV"></div>
+    <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+    <div id="chips" class="chips"></div>
+  </section>
+
+  <section class="blk">
+    <h2>2. Tes informations</h2>
+    <label for="nom">Ton prénom et ton nom</label>
+    <input id="nom" type="text" autocomplete="name">
+    <label for="adresse">Ton adresse postale</label>
+    <textarea id="adresse" autocomplete="street-address" rows="3"></textarea>
+    <label for="ville">Ta ville</label>
+    <input id="ville" type="text" autocomplete="address-level2">
+    <label for="service">Nom du service à résilier</label>
+    <input id="service" type="text" placeholder="Par exemple : ma salle de sport">
+    <label for="adrsvc">Adresse du service <span>(facultatif, voir ses conditions générales)</span></label>
+    <textarea id="adrsvc" rows="3"></textarea>
+    <label for="contrat">Numéro de client ou de contrat <span>(facultatif)</span></label>
+    <input id="contrat" type="text">
+    <label for="montant">Montant prélevé, en euros <span>(facultatif)</span></label>
+    <input id="montant" type="text" inputmode="decimal" placeholder="Par exemple : 29,90">
+    <label>Quand veux-tu arrêter ?</label>
+    <label class="radio"><input type="radio" name="q" value="asap" checked> Dès que possible</label>
+    <label class="radio"><input type="radio" name="q" value="ech"> À la prochaine échéance du contrat</label>
+    <label class="radio"><input type="checkbox" id="reco" checked> Je l’envoie en recommandé avec accusé de réception</label>
+  </section>
+
+  <section class="blk">
+    <h2>3. Ta lettre</h2>
+    <p class="small">Les passages en jaune sont à compléter.</p>
+    <div id="paper" aria-live="polite"></div>
+    <div class="acts">
+      <button class="btn" id="copy" type="button">Copier la lettre</button>
+      <button class="btn alt" id="print" type="button">Imprimer ou enregistrer en PDF</button>
+    </div>
+    <div id="ok" class="msg" role="status" hidden></div>
+  </section>
+
+  <section class="blk">
+    <h2>Avant d’envoyer</h2>
+    <ul class="tips">
+      <li>Cherche d’abord un bouton « résilier votre contrat » sur le site ou l’appli du service. Depuis le 1er juin 2023, un service qu’on peut souscrire en ligne doit pouvoir se résilier en ligne, et c’est souvent plus rapide.</li>
+      <li>Si tu envoies la lettre, fais-le en recommandé avec accusé de réception, et garde l’accusé et une copie.</li>
+      <li>Si le prélèvement continue après la fin du contrat, demande à ta banque de bloquer ce prélèvement.</li>
+      <li>Cette lettre est un modèle, pas un conseil juridique.</li>
+    </ul>
+  </section>
+
+  <footer><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">Conditions de vente</a> · <a href="/confidentialite.html">Confidentialité</a></footer>
+</main>
+
+<script>
+(function(root){
+  function decode(buf){
+    var t=new TextDecoder('utf-8').decode(buf);
+    if(t.indexOf('\uFFFD')>-1){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
+    return t.replace(/^\uFEFF/,'');
+  }
+  function detectDelim(lines){
+    var best=';',bc=-1;
+    [';','\t','|',','].forEach(function(d){
+      var c=0;lines.slice(0,40).forEach(function(l){c+=l.split(d).length-1});
+      if(c>bc){bc=c;best=d}
+    });
+    return best;
+  }
+  function parseCSV(text,d){
+    var rows=[],row=[],f='',q=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+      else if(c==='"') q=true;
+      else if(c===d){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);f='';rows.push(row);row=[] }
+      else f+=c;
+    }
+    if(f!==''||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  function mkDate(y,m,d){
+    var dt=new Date(Date.UTC(y,m-1,d));
+    return (dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d)?dt:null;
+  }
+  function parseDate(s){
+    s=String(s==null?'':s).trim();
+    var m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?!\d)/);
+    if(m){var y=+m[3];if(y<100)y+=2000;return mkDate(y,+m[2],+m[1])}
+    m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+    if(m)return mkDate(+m[1],+m[2],+m[3]);
+    return null;
+  }
+  function parseNum(s){
+    if(s==null)return null;
+    s=String(s).replace(/€|EUR/gi,'').replace(/[\s\u00a0\u202f]/g,'');
+    if(!s)return null;
+    var neg=false;
+    if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+    if(/[-−–]$/.test(s)){neg=true;s=s.slice(0,-1)}
+    if(/^[-−–]/.test(s)){neg=true;s=s.slice(1)}
+    if(/^\+/.test(s))s=s.slice(1);
+    if(/,/.test(s)&&/\./.test(s)){
+      if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
+      else s=s.replace(/,/g,'');
+    } else s=s.replace(',','.');
+    if(!/^\d+(\.\d+)?$/.test(s))return null;
+    var v=parseFloat(s);return neg?-v:v;
+  }
+  function plain(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+  function findHeader(rows){
+    for(var i=0;i<Math.min(rows.length,60);i++){
+      var c=rows[i].map(plain);
+      var hasDate=c.some(function(x){return /date/.test(x)});
+      var hasLab=c.some(function(x){return /libelle|operation|description|detail|intitule|motif|label/.test(x)});
+      var hasAmt=c.some(function(x){return /debit|montant|amount|somme/.test(x)});
+      if(hasDate&&(hasLab||hasAmt)&&(hasAmt)){
+        var m={idx:i,date:-1,label:-1,debit:-1,credit:-1,amount:-1};
+        c.forEach(function(x,j){
+          if(/date/.test(x)&&(m.date<0||(/oper/.test(x)&&!/oper/.test(c[m.date]))))m.date=j;
+          else if(/libelle|description|intitule|motif|label/.test(x)&&m.label<0)m.label=j;
+          else if(/debit/.test(x)&&m.debit<0)m.debit=j;
+          else if(/credit/.test(x)&&m.credit<0)m.credit=j;
+          else if(/montant|amount|somme/.test(x)&&m.amount<0)m.amount=j;
+          else if(/operation|detail/.test(x)&&m.label<0)m.label=j;
+        });
+        if(m.date>=0&&(m.debit>=0||m.amount>=0))return m;
+      }
+    }
+    return null;
+  }
+  var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE)\b/g;
+  function norm(raw){
+    var s=String(raw).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    s=s.replace(/\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?/g,' ').replace(PREFIX,' ').replace(/[0-9]+/g,' ').replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+    return s;
+  }
+  function keyOf(n){
+    var t=n.split(' ').filter(function(x){return x.length>=2});
+    if(!t.length)return '';
+    return t.slice(0,2).join(' ');
+  }
+  function nice(raw){
+    var n=norm(raw).split(' ').filter(function(x){return x.length>=2}).slice(0,4);
+    return n.map(function(w){return w.charAt(0)+w.slice(1).toLowerCase()}).join(' ')||'Prélèvement';
+  }
+  var ESS=/\b(LOYER|IMPOT|IMPOTS|DGFIP|TRESOR|URSSAF|CAF|CPAM|MUTUELLE|PRET|CREDIT IMMO|EDF|ENGIE|ELECTRICITE|ENERGIE|TOTALENERGIES|GAZ|EAU|SYNDIC|COPROPRIETE|CRECHE|CANTINE|ECOLE|SALAIRE)\b|\bASSUR/;
+  function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+  var DAY=86400000;
+
+  function analyse(text){
+    var lines=text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()!==''});
+    if(lines.length<3)return {error:'format'};
+    var d=detectDelim(lines);
+    var rows=parseCSV(text,d).filter(function(r){return r.some(function(c){return String(c).trim()!==''})});
+    var map=findHeader(rows),tx=[],sawNeg=false,sawAmt=false,hasDebitCol=false;
+    var i=map?map.idx+1:0;
+    for(;i<rows.length;i++){
+      var r=rows[i],date=null,label='',out=null;
+      if(map){
+        date=parseDate(r[map.date]);if(!date)continue;
+        label=map.label>=0?String(r[map.label]||''):'';
+        if(!label){var best='';r.forEach(function(c,j){if(j!==map.date&&parseNum(c)==null&&!parseDate(c)&&String(c).length>best.length)best=String(c)});label=best}
+        if(map.debit>=0){
+          hasDebitCol=true;
+          var dv=parseNum(r[map.debit]);
+          if(dv!=null&&dv!==0){out=Math.abs(dv);sawAmt=true;sawNeg=true}
+        } else if(map.amount>=0){
+          var v=parseNum(r[map.amount]);
+          if(v!=null){sawAmt=true;if(v<0){out=-v;sawNeg=true}}
+        }
+      } else {
+        var di=-1;
+        for(var j=0;j<r.length;j++){if(parseDate(r[j])){di=j;break}}
+        if(di<0)continue;
+        date=parseDate(r[di]);
+        var best2='',val=null;
+        for(var k=0;k<r.length;k++){
+          if(k===di)continue;
+          var cell=String(r[k]).trim();
+          var nv=parseNum(cell);
+          if(nv==null){if(!parseDate(cell)&&cell.length>best2.length)best2=cell}
+          else if(val==null&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))val=nv;
+        }
+        label=best2;
+        if(val!=null){sawAmt=true;if(val<0){out=-val;sawNeg=true}}
+      }
+      if(out!=null&&out>0&&label)tx.push({date:date,label:label,amount:out});
+    }
+    if(!sawAmt)return {error:'format'};
+    if(!sawNeg&&!hasDebitCol)return {error:'signs'};
+    var allDates=rows.map(function(r){return null});
+    if(tx.length<3)return {error:'none',months:0};
+    var min=Math.min.apply(null,tx.map(function(t){return +t.date})),max=Math.max.apply(null,tx.map(function(t){return +t.date}));
+    var months=(max-min)/(30.44*DAY);
+
+    var groups={};
+    tx.forEach(function(t){
+      var n=norm(t.label),k=keyOf(n);if(!k)return;
+      (groups[k]=groups[k]||[]).push({date:t.date,amount:t.amount,label:t.label,norm:n});
+    });
+    var items=[],ess=[],stale=0;
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k].sort(function(a,b){return a.amount-b.amount});
+      var clusters=[],cur=null;
+      g.forEach(function(t){
+        if(!cur||t.amount>cur.first*1.06+0.3){cur={first:t.amount,rows:[]};clusters.push(cur)}
+        cur.rows.push(t);
+      });
+      clusters.forEach(function(c){
+        var seen={},rs=c.rows.filter(function(t){var s=+t.date;if(seen[s])return false;seen[s]=1;return true}).sort(function(a,b){return a.date-b.date});
+        if(rs.length<2)return;
+        if(g.length>rs.length*3)return;
+        if(rs.length===2&&!(g.length===2&&/PRLV|PRELEV|SEPA/i.test(rs[0].label)))return;
+        var gaps=[];for(var x=1;x<rs.length;x++)gaps.push((rs[x].date-rs[x-1].date)/DAY);
+        var mGood=gaps.filter(function(g2){return g2>=24&&g2<=38}).length;
+        var yGood=gaps.filter(function(g2){return g2>=350&&g2<=380}).length;
+        var freq=null;
+        if(mGood>=1&&mGood/gaps.length>=0.6)freq='mois';
+        else if(yGood>=1)freq='an';
+        if(!freq)return;
+        if((max-rs[rs.length-1].date)/DAY>(freq==='mois'?45:400)){stale++;return}
+        var amt=median(rs.map(function(t){return t.amount}));
+        var it={key:k,label:nice(rs[rs.length-1].label),monthly:freq==='mois'?amt:amt/12,annual:freq==='mois'?amt*12:amt,amount:amt,freq:freq,count:rs.length,last:rs[rs.length-1].date};
+        if(ESS.test(rs[0].norm))ess.push(it);else items.push(it);
+      });
+    });
+    items.sort(function(a,b){return b.annual-a.annual});
+    return {items:items,essentials:ess,months:months,rows:tx.length,stale:stale};
+  }
+  root.Fantomes={analyse:analyse,decode:decode,_parseNum:parseNum,_parseDate:parseDate};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var L="\u27E6",R="\u27E7";
+  function P(v,ph){v=(v||"").trim();return v?v:L+ph+R}
+  function eurTxt(n){return n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function val(){
+    var q=document.querySelector("input[name=q]:checked");
+    return {nom:$("nom").value,adresse:$("adresse").value,ville:$("ville").value,service:$("service").value,adrsvc:$("adrsvc").value,contrat:$("contrat").value,montant:$("montant").value,q:q?q.value:"asap",reco:$("reco").checked};
+  }
+  function build(v){
+    var date=new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+    var t=[];
+    t.push(P(v.nom,"Ton prénom et ton nom"));
+    t.push(P(v.adresse,"Ton adresse"));
+    t.push("");
+    t.push(P(v.service,"Nom du service"));
+    t.push(v.adrsvc.trim()?v.adrsvc.trim():L+"Adresse du service"+R);
+    t.push("");
+    t.push(P(v.ville,"Ta ville")+", le "+date);
+    t.push("");
+    if(v.reco){t.push("Lettre recommandée avec accusé de réception");t.push("")}
+    t.push("Objet : résiliation de mon contrat"+(v.contrat.trim()?" n° "+v.contrat.trim():""));
+    t.push("");
+    t.push("Madame, Monsieur,");
+    t.push("");
+    t.push("Je vous informe par la présente de ma décision de résilier le contrat qui me lie à "+P(v.service,"Nom du service")+(v.contrat.trim()?", référencé sous le numéro "+v.contrat.trim():"")+".");
+    t.push("");
+    t.push(v.q==="ech"?"Je vous demande de mettre fin à ce contrat à sa prochaine échéance.":"Je vous demande de mettre fin à ce contrat dès réception de la présente lettre.");
+    t.push("");
+    var m=v.montant.trim().replace(/[^0-9,.]/g,"").replace(",",".");
+    var mn=parseFloat(m);
+    t.push(!isNaN(mn)&&mn>0?"Ce contrat donne lieu à un prélèvement de "+eurTxt(mn)+" € sur mon compte bancaire.":"Ce contrat donne lieu à des prélèvements sur mon compte bancaire.");
+    t.push("Je vous demande de cesser tout prélèvement à compter de la date d’effet de la résiliation. À défaut, je ferai le nécessaire auprès de ma banque pour faire cesser ces prélèvements.");
+    t.push("");
+    t.push("Je vous remercie de me confirmer par écrit la réception de cette demande ainsi que la date de fin de mon contrat.");
+    t.push("");
+    t.push("Dans l’attente, je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.");
+    t.push("");
+    t.push(P(v.nom,"Ton prénom et ton nom"));
+    return t.join("\n");
+  }
+  function plainText(s){return s.split(L).join("[").split(R).join("]")}
+  function render(){
+    var s=build(val()),box=$("paper");
+    box.textContent="";
+    var parts=s.split(new RegExp("("+L+"[^"+R+"]*"+R+")"));
+    parts.forEach(function(p){
+      if(p.charAt(0)===L){var sp=document.createElement("span");sp.className="ph";sp.textContent="["+p.slice(1,-1)+"]";box.appendChild(sp)}
+      else if(p)box.appendChild(document.createTextNode(p));
+    });
+  }
+  function flash(t){var o=$("ok");o.textContent=t;o.hidden=false;setTimeout(function(){o.hidden=true},4000)}
+  ["nom","adresse","ville","service","adrsvc","contrat","montant","reco"].forEach(function(i){$(i).addEventListener("input",render);$(i).addEventListener("change",render)});
+  Array.prototype.forEach.call(document.querySelectorAll("input[name=q]"),function(r){r.addEventListener("change",render)});
+  $("copy").addEventListener("click",function(){
+    var txt=plainText(build(val()));
+    function fb(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(ta);flash(ok?"Lettre copiée.":"Copie impossible : sélectionne le texte et copie-le à la main.")}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){flash("Lettre copiée.")},fb)}else fb();
+  });
+  $("print").addEventListener("click",function(){window.print()});
+
+  // Pré-remplissage depuis le relevé
+  function msg(t){var m=$("msg");m.textContent=t;m.hidden=false;$("chips").textContent=""}
+  function eur(n){return (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"}
+  $("f").addEventListener("change",function(){
+    var file=this.files&&this.files[0];if(!file)return;
+    var n=file.name||"";
+    if(/\.pdf$/i.test(n)||file.type==="application/pdf"){msg("Ce fichier est un PDF, que je ne lis pas. Utilise l’export CSV de ta banque, ou écris le nom du service à l’étape 2.");return}
+    if(/\.xlsx?$/i.test(n)){msg("Ce fichier est au format Excel. Enregistre-le au format CSV, puis choisis-le à nouveau.");return}
+    var rd=new FileReader();
+    rd.onload=function(){
+      var r;try{r=window.Fantomes.analyse(window.Fantomes.decode(rd.result))}catch(e){r={error:"format"}}
+      if(r.error||!r.items.length){msg("Je n’ai pas trouvé de prélèvement régulier dans ce fichier. Écris le nom du service à l’étape 2.");return}
+      $("msg").hidden=true;
+      var box=$("chips");box.textContent="";
+      r.items.forEach(function(it){
+        var b=document.createElement("button");b.type="button";b.className="chip";
+        b.appendChild(document.createTextNode(it.label));
+        var sm=document.createElement("small");sm.textContent=eur(it.amount)+(it.freq==="mois"?" par mois":" par an");b.appendChild(sm);
+        b.addEventListener("click",function(){
+          $("service").value=it.label;
+          $("montant").value=(Math.round(it.amount*100)/100).toString().replace(".",",");
+          render();$("nom").scrollIntoView({behavior:"smooth",block:"center"});
+        });
+        box.appendChild(b);
+      });
+    };
+    rd.onerror=function(){msg("Je n’ai pas réussi à lire ce fichier.")};
+    rd.readAsArrayBuffer(file);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
