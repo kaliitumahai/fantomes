@@ -276,7 +276,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       var n=norm(t.label),k=keyOf(n);if(!k)return;
       (groups[k]=groups[k]||[]).push({date:t.date,amount:t.amount,label:t.label,norm:n});
     });
-    var items=[],ess=[];
+    var items=[],ess=[],stale=0;
     Object.keys(groups).forEach(function(k){
       var g=groups[k].sort(function(a,b){return a.amount-b.amount});
       var clusters=[],cur=null;
@@ -296,13 +296,14 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(mGood>=1&&mGood/gaps.length>=0.6)freq='mois';
         else if(yGood>=1)freq='an';
         if(!freq)return;
+        if((max-rs[rs.length-1].date)/DAY>(freq==='mois'?45:400)){stale++;return}
         var amt=median(rs.map(function(t){return t.amount}));
         var it={key:k,label:nice(rs[rs.length-1].label),monthly:freq==='mois'?amt:amt/12,annual:freq==='mois'?amt*12:amt,amount:amt,freq:freq,count:rs.length,last:rs[rs.length-1].date};
         if(ESS.test(rs[0].norm))ess.push(it);else items.push(it);
       });
     });
     items.sort(function(a,b){return b.annual-a.annual});
-    return {items:items,essentials:ess,months:months,rows:tx.length};
+    return {items:items,essentials:ess,months:months,rows:tx.length,stale:stale};
   }
   root.Fantomes={analyse:analyse,decode:decode,_parseNum:parseNum,_parseDate:parseDate};
 })(typeof window!=='undefined'?window:globalThis);
@@ -337,6 +338,8 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     $("gd").textContent=f+". Vu "+top.count+" fois, dernier prélèvement le "+top.last.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+".";
     var n=[];
     if(r.essentials.length)n.push(r.essentials.length+" prélèvement"+(r.essentials.length>1?"s":"")+" qui ressemble"+(r.essentials.length>1?"nt":"")+" à des charges incontournables (loyer, énergie, assurance, impôts) "+(r.essentials.length>1?"sont mis":"est mis")+" de côté.");
+    if(r.stale)n.push(r.stale+" prélèvement"+(r.stale>1?"s":"")+" arrêté"+(r.stale>1?"s":"")+" depuis plusieurs mois "+(r.stale>1?"ne sont":"n’est")+" pas compté"+(r.stale>1?"s":"")+".");
+    if(mo>24)n.push("Ton relevé couvre "+mo+" mois : seuls les prélèvements encore actifs sont comptés.");
     if(mo<3)n.push("Avec "+mo+" mois seulement, certains prélèvements peuvent m’échapper : 3 à 12 mois donnent un résultat plus fiable.");
     $("note").textContent=n.join(" ");
     $("restl").textContent=rest.length?(rest.length+" autre"+(rest.length>1?"s":"")+" prélèvement"+(rest.length>1?"s":"")+" régulier"+(rest.length>1?"s":"")+", soit "+eur(restTot)+" par an"):"Aucun autre prélèvement régulier détecté";
