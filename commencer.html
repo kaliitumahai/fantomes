@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combien te coûtent tes abonnements oubliés ? — Fantômes</title>
+<meta name="description" content="Trois questions, une minute : estime ce que te coûtent les abonnements que tu paies sans t’en servir.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Fantômes">
+<meta property="og:title" content="Combien te coûtent tes abonnements oubliés ?">
+<meta property="og:description" content="Trois questions, une minute, aucun paiement pour commencer.">
+<meta property="og:url" content="https://fantomes-kalii.vercel.app/commencer.html">
+<meta property="og:image" content="https://fantomes-kalii.vercel.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fantomes-kalii.vercel.app/og.png">
+<meta name="theme-color" content="#10242B">
+<style>
+:root{--ink:#10242B;--mark:#FFD84D;--paper:#EEF1F0;--white:#fff;--grey:#52646A;--line:#C9D2D3;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:18px;line-height:1.5;padding-bottom:96px}
+.wrap{max-width:34rem;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(1.8rem,7.5vw,2.5rem)}
+h2{font-size:1.5rem;margin-bottom:12px}
+h1:focus{outline:none}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;min-height:56px}
+.top a{font-weight:700;text-decoration:none}
+.back{background:none;border:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;padding:12px 0;min-height:48px}
+.back[hidden]{display:none}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.cnt{font-size:.9rem;color:var(--grey);margin-top:8px}
+.q{padding-top:28px}
+.opts{display:grid;gap:12px;margin-top:24px}
+.opt{font:inherit;font-weight:700;text-align:left;background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:6px;padding:17px 18px;min-height:60px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.opt:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.opt:focus-visible,.btn:focus-visible,.back:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.big{font-family:var(--serif);font-weight:700;font-size:3.1rem;line-height:1;letter-spacing:-.02em}
+.mk{background:var(--mark);padding:0 6px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:20px}
+.card p+p{margin-top:10px}
+.small{font-size:.9rem;color:var(--grey)}
+section.blk{padding:32px 0;border-top:1px solid var(--line);margin-top:28px}
+ul.chk{list-style:none;padding:0}
+ul.chk li{padding:12px 0;border-bottom:1px solid var(--line)}
+ul.chk li:last-child{border-bottom:0}
+.lock{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line);color:var(--grey)}
+.lock b{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;background:var(--line);color:var(--ink);padding:2px 8px;border-radius:3px;white-space:nowrap;align-self:center}
+.btn{display:block;text-align:center;background:var(--mark);color:var(--ink);font-weight:700;font-size:1.1rem;text-decoration:none;padding:17px 20px;border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);min-height:56px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.note{font-size:.9rem;color:var(--grey);text-align:center;margin-top:12px}
+.price{background:var(--ink);color:var(--white);border-radius:6px;padding:24px 22px;margin-top:20px}
+.price p{color:#CFE0E2;margin-top:8px}
+.price .btn{margin-top:20px;border-color:var(--mark);box-shadow:4px 4px 0 var(--mark)}
+.price .note{color:#CFE0E2}
+.guar{border:2px solid var(--ink);border-radius:6px;padding:18px;margin-top:20px;background:var(--white)}
+.guar strong{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details p{margin-top:6px;color:var(--grey);font-size:1rem}
+.stick{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
+.stick .btn{max-width:34rem;margin:0 auto;padding:13px 20px;min-height:50px}
+footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);border-top:1px solid var(--line);margin-top:28px}
+[hidden]{display:none!important}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><button class="back" id="back" type="button" hidden>← Retour</button><a href="/" id="home">Fantômes</a></div>
+
+  <div id="quiz">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="pb"><i id="pbi"></i></div>
+    <p class="cnt" id="cnt"></p>
+    <div class="q">
+      <h1 id="qt" tabindex="-1"></h1>
+      <div class="opts" id="opts"></div>
+    </div>
+  </div>
+
+  <div id="result" hidden>
+    <p class="small">Ton estimation</p>
+    <h1 id="rt" tabindex="-1">Voilà ce que tes abonnements oubliés te coûtent peut-être.</h1>
+    <div class="card">
+      <p class="big"><span class="mk" id="lost"></span></p>
+      <p>par an, selon tes réponses.</p>
+      <p class="small" id="calc"></p>
+    </div>
+    <p style="margin-top:20px" id="recap"></p>
+
+    <section class="blk">
+      <h2>Commence tout de suite, c’est gratuit</h2>
+      <p>Trois endroits où se cachent les prélèvements qu’on oublie :</p>
+      <ul class="chk">
+        <li><strong>Les prélèvements de ta banque.</strong> Dans ton espace client, cherche « prélèvements » ou « opérations récurrentes ».</li>
+        <li><strong>Les abonnements de ton téléphone.</strong> Réglages, puis ton identifiant, puis « Abonnements » (iPhone) ou Google Play, puis « Paiements et abonnements » (Android).</li>
+        <li><strong>PayPal.</strong> Réglages, puis « Paiements », puis « Gérer les paiements automatiques ».</li>
+      </ul>
+    </section>
+
+    <section class="blk" style="margin-top:0">
+      <h2>Ce que tu obtiens avec l’audit</h2>
+      <div class="lock"><span>Ta liste de fantômes, classée par coût annuel</span><b>Après paiement</b></div>
+      <div class="lock"><span>Une lettre de résiliation pour chacun</span><b>Après paiement</b></div>
+      <div class="lock"><span>Le total que tu récupères sur l’année</span><b>Après paiement</b></div>
+    </section>
+
+    <section class="blk" style="margin-top:0">
+      <h2>Ton audit</h2>
+      <p id="cmp"></p>
+      <div class="price">
+        <div class="big">19 €</div>
+        <p>Une seule fois, soit environ 5 centimes par jour sur un an. Rien à résilier.</p>
+        <a class="btn" id="buy" href="https://buy.stripe.com/test_9B63cw7334qd5ZjfHFeAg00">Commencer mon audit, 19 €</a>
+        <p class="note">Paiement unique, sans engagement. Sécurisé par Stripe.</p>
+      </div>
+      <div class="guar">
+        <strong>Satisfait ou remboursé, 14 jours</strong>
+        Écris à <a href="mailto:fantomes.audit@gmail.com">fantomes.audit@gmail.com</a> avec le mot « remboursement ». Tu es remboursé des 19 € sous 5 jours ouvrés, sans question, même si ton audit est déjà livré.
+      </div>
+      <p class="small" style="margin-top:14px">Comment ça se passe : après le paiement, tu m’envoies ton relevé au format CSV par e-mail. Je te renvoie ta liste et tes lettres sous 48 heures. C’est une précommande : le service est réalisé à la main.</p>
+    </section>
+
+    <section class="blk" style="margin-top:0">
+      <h2>Questions</h2>
+      <details><summary>Est-ce que ça marche avec ma banque ?</summary><p>Oui, si elle te permet d’exporter ton relevé en CSV, ce que la plupart des banques françaises proposent.</p></details>
+      <details><summary>Combien de temps ça me prend ?</summary><p>Environ 5 minutes pour récupérer ton relevé et me l’envoyer. Le reste est fait pour toi.</p></details>
+      <details><summary>Et si je veux arrêter ?</summary><p>Il n’y a rien à arrêter : c’est un paiement unique. Et si l’audit ne te convient pas, tu es remboursé sous 14 jours.</p></details>
+      <details><summary>À quoi sert exactement ce que je paie ?</summary><p>À lire ton relevé, repérer les prélèvements réguliers que tu n’utilises plus et rédiger les lettres de résiliation.</p></details>
+    </section>
+    <p class="small">Cette estimation repose sur tes réponses et sur une hypothèse de calcul. Seul ton relevé donne le vrai chiffre.</p>
+  </div>
+
+  <footer><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">Conditions de vente</a> · <a href="/confidentialite.html">Confidentialité</a></footer>
+</main>
+<div class="stick" id="stick" hidden><a class="btn" href="https://buy.stripe.com/test_9B63cw7334qd5ZjfHFeAg00">Commencer mon audit, 19 €</a></div>
+
+<script>
+(function(){
+  var Q=[
+    {t:"À peu près, combien de prélèvements réguliers as-tu ?",s:"Abonnements, applications, salle de sport, options.",o:[["Moins de 5",4],["Entre 5 et 10",8],["Plus de 10",13],["Aucune idée",8]]},
+    {t:"T’est-il déjà arrivé de payer un abonnement sans t’en servir ?",s:"",o:[["Oui, plusieurs fois",0.20],["Oui, une fois",0.12],["Je ne crois pas",0.08],["Je ne sais pas",0.08]]},
+    {t:"Ensemble, ils prélèvent combien par mois ?",s:"Une fourchette suffit.",o:[["Moins de 30 €",20],["30 à 80 €",55],["80 à 150 €",115],["Plus de 150 €",200]]}
+  ];
+  var step=0,ans=[];
+  var $=function(i){return document.getElementById(i)};
+  var eur=function(n){return Math.round(n).toLocaleString("fr-FR")+" €"};
+  function show(){
+    $("quiz").hidden=false;$("result").hidden=true;$("stick").hidden=true;
+    var q=Q[step];
+    $("qt").textContent=q.t;
+    $("cnt").textContent="Question "+(step+1)+" sur 3"+(q.s?" · "+q.s:"");
+    $("pbi").style.width=(step/3*100)+"%";
+    $("pb").setAttribute("aria-valuenow",step);
+    $("back").hidden=step===0;
+    var box=$("opts");box.textContent="";
+    q.o.forEach(function(o,i){
+      var b=document.createElement("button");b.type="button";b.className="opt";b.textContent=o[0];
+      b.addEventListener("click",function(){ans[step]=i;next()});
+      box.appendChild(b);
+    });
+    window.scrollTo(0,0);$("qt").focus({preventScroll:true});
+  }
+  function next(){step++;if(step<3){show()}else{result()}}
+  function result(){
+    var n=Q[0].o[ans[0]][1],pct=Q[1].o[ans[1]][1],m=Q[2].o[ans[2]][1];
+    var year=m*12,lost=Math.round(year*pct);
+    $("quiz").hidden=true;$("result").hidden=false;$("stick").hidden=false;$("back").hidden=false;
+    $("lost").textContent="environ "+eur(lost);
+    $("calc").textContent="Calcul : "+eur(m)+" par mois × 12 mois = "+eur(year)+" par an, dont on retient "+Math.round(pct*100)+" % comme prélèvements oubliés. C’est une hypothèse prudente, pas une mesure.";
+    $("recap").textContent="Tu estimes avoir "+(ans[0]===3?"un nombre de prélèvements que tu ne connais pas":"environ "+n+" prélèvements")+", pour "+eur(m)+" par mois. "+(ans[1]<=1?"Tu as déjà payé pour rien. ":"")+"Sur un relevé, ces montants sont petits, donc invisibles.";
+    $("cmp").textContent=lost>=19
+      ?"Face à environ "+eur(lost)+" perdus chaque année, l’audit coûte 19 €, une seule fois."
+      :"L’audit coûte 19 € une seule fois. Il est rentabilisé dès que tu résilies 19 € de prélèvements oubliés.";
+    window.scrollTo(0,0);$("rt").focus({preventScroll:true});
+    if(window.va){try{window.va("event",{name:"result_viewed"})}catch(e){}}
+  }
+  $("back").addEventListener("click",function(){
+    if(!$("result").hidden){step=2;show();return}
+    if(step>0){step--;show()}
+  });
+  show();
+})();
+</script>
+</body>
+</html>
