@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépose ton relevé, vois ton premier fantôme — Fantômes</title>
+<meta name="description" content="Dépose ton relevé bancaire : il est lu dans ton navigateur, jamais envoyé. Vois tout de suite tes prélèvements réguliers.">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Fantômes">
+<meta property="og:title" content="Dépose ton relevé, vois ton premier fantôme">
+<meta property="og:description" content="Lu dans ton navigateur, jamais envoyé. Gratuit.">
+<meta property="og:url" content="https://fantomes-kalii.vercel.app/analyse.html">
+<meta property="og:image" content="https://fantomes-kalii.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://fantomes-kalii.vercel.app/og.png">
+<meta name="theme-color" content="#10242B">
+<style>
+:root{--ink:#10242B;--mark:#FFD84D;--paper:#EEF1F0;--white:#fff;--grey:#52646A;--line:#C9D2D3;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:18px;line-height:1.5;padding-bottom:96px}
+.wrap{max-width:34rem;margin:0 auto;padding:0 20px}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:clamp(1.8rem,7.5vw,2.5rem)}
+h2{font-size:1.5rem;margin-bottom:12px}
+h1:focus,h2:focus{outline:none}
+a{color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 0;min-height:56px}
+.top a{font-weight:700;text-decoration:none}
+.lead{color:var(--grey);margin-top:14px}
+.safe{border:2px solid var(--ink);border-radius:6px;background:var(--white);padding:14px 16px;margin-top:20px;font-size:1rem}
+.btn,.pick{display:block;text-align:center;background:var(--mark);color:var(--ink);font:inherit;font-weight:700;font-size:1.1rem;text-decoration:none;padding:17px 20px;border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px 0 var(--ink);min-height:56px;cursor:pointer;width:100%}
+.btn:active,.pick:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pickwrap{margin-top:22px;position:relative}
+.pickwrap input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.pickwrap:focus-within .pick{outline:3px solid var(--ink);outline-offset:3px}
+a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.how{font-size:1rem;color:var(--grey);margin-top:16px}
+.msg{margin-top:20px;padding:14px 16px;border-left:6px solid var(--ink);background:var(--white);font-size:1rem}
+.card{background:var(--white);border:1px solid var(--line);border-radius:6px;padding:20px;margin-top:20px}
+.big{font-family:var(--serif);font-weight:700;font-size:2.8rem;line-height:1;letter-spacing:-.02em}
+.mk{background:var(--mark);padding:0 6px}
+.small{font-size:.9rem;color:var(--grey)}
+.ghost{background:var(--mark);border:2px solid var(--ink);border-radius:6px;padding:18px;margin-top:20px}
+.ghost b{font-family:var(--serif);font-size:1.35rem;display:block}
+.lock{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line);color:var(--grey)}
+.lock b{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;background:var(--line);color:var(--ink);padding:2px 8px;border-radius:3px;white-space:nowrap;align-self:center}
+section.blk{padding:30px 0;border-top:1px solid var(--line);margin-top:26px}
+.price{background:var(--ink);color:var(--white);border-radius:6px;padding:24px 22px;margin-top:18px}
+.price .big{color:var(--white)}
+.price p{color:#CFE0E2;margin-top:8px}
+.price .btn{margin-top:20px;border-color:var(--mark);box-shadow:4px 4px 0 var(--mark)}
+.price .note{font-size:.9rem;text-align:center;margin-top:12px}
+.guar{border:2px solid var(--ink);border-radius:6px;padding:18px;margin-top:20px;background:var(--white)}
+.guar strong{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:6px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details p{margin-top:6px;color:var(--grey);font-size:1rem}
+.stick{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
+.stick .btn{max-width:34rem;margin:0 auto;padding:13px 20px;min-height:50px}
+footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);border-top:1px solid var(--line);margin-top:28px}
+[hidden]{display:none!important}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><a href="/commencer.html">← Retour</a><a href="/">Fantômes</a></div>
+
+  <h1 id="h1" tabindex="-1">Dépose ton relevé, vois ton premier fantôme.</h1>
+  <p class="lead">Je repère les prélèvements qui reviennent chaque mois, et je te montre le plus coûteux. C’est gratuit.</p>
+  <div class="safe"><strong>Ton fichier ne quitte pas ton téléphone.</strong> Il est lu dans ton navigateur : rien n’est envoyé, rien n’est enregistré.</div>
+
+  <div class="pickwrap">
+    <span class="pick">Choisir mon relevé (CSV)</span>
+    <input id="f" type="file" accept=".csv,.txt,text/csv,text/plain,application/vnd.ms-excel" aria-label="Choisir mon relevé au format CSV">
+  </div>
+  <p class="how">Dans l’espace client de ta banque, cherche « télécharger mes opérations » au format CSV, sur 3 à 12 mois. Plus la période est longue, plus le résultat est fiable.</p>
+  <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+
+  <div id="res" hidden>
+    <div class="card">
+      <p class="small" id="period"></p>
+      <p class="big"><span class="mk" id="tot"></span></p>
+      <p id="totl"></p>
+    </div>
+
+    <div class="ghost">
+      <p class="small" style="color:var(--ink)">Ton prélèvement régulier le plus coûteux</p>
+      <b id="gn"></b>
+      <p id="gd"></p>
+    </div>
+    <p class="small" style="margin-top:12px" id="note"></p>
+
+    <section class="blk">
+      <h2>Le reste de ton audit</h2>
+      <div class="lock"><span id="restl"></span><b>Après paiement</b></div>
+      <div class="lock"><span>Ta liste complète, classée par coût annuel</span><b>Après paiement</b></div>
+      <div class="lock"><span>Une lettre de résiliation pour chacun</span><b>Après paiement</b></div>
+      <div class="lock"><span>Le total que tu récupères sur l’année</span><b>Après paiement</b></div>
+    </section>
+
+    <section class="blk" style="margin-top:0;border-top:0;padding-top:0">
+      <h2>Voilà ce que ton relevé a déjà montré.</h2>
+      <p id="cmp"></p>
+      <div class="price">
+        <div class="big">19 €</div>
+        <p>Une seule fois, soit environ 5 centimes par jour sur un an. Rien à résilier.</p>
+        <a class="btn" href="__STRIPE__">Obtenir mon audit complet, 19 €</a>
+        <p class="note">Paiement unique, sans engagement. Sécurisé par Stripe.</p>
+      </div>
+      <div class="guar">
+        <strong>Satisfait ou remboursé, 14 jours</strong>
+        Écris à <a href="mailto:fantomes.audit@gmail.com">fantomes.audit@gmail.com</a> avec le mot « remboursement ». Tu es remboursé des 19 € sous 5 jours ouvrés, sans question, même si ton audit est déjà livré.
+      </div>
+      <p class="small" style="margin-top:14px">Après le paiement, tu m’envoies ce même relevé par e-mail. Je te renvoie la liste complète et les lettres sous 48 heures. C’est une précommande : le service est réalisé à la main.</p>
+    </section>
+
+    <section class="blk" style="margin-top:0">
+      <h2>Questions</h2>
+      <details><summary>Est-ce que ça marche avec ma banque ?</summary><p>Oui, si elle te permet d’exporter ton relevé en CSV. Si ton fichier n’est pas lu, écris-moi : ça m’aide à améliorer l’outil.</p></details>
+      <details><summary>Combien de temps ça me prend ?</summary><p>Quelques minutes pour récupérer ton relevé. Le reste est fait pour toi.</p></details>
+      <details><summary>Et si je veux arrêter ?</summary><p>Il n’y a rien à arrêter : c’est un paiement unique. Et tu es remboursé sous 14 jours si l’audit ne te convient pas.</p></details>
+      <details><summary>À quoi sert exactement ce que je paie ?</summary><p>À classer tes prélèvements, à repérer ceux que tu n’utilises plus et à rédiger les lettres de résiliation.</p></details>
+    </section>
+    <p class="small">Un prélèvement régulier n’est pas forcément oublié : c’est à toi de dire lesquels tu n’utilises plus.</p>
+  </div>
+
+  <footer><a href="/mentions-legales.html">Mentions légales</a> · <a href="/cgv.html">Conditions de vente</a> · <a href="/confidentialite.html">Confidentialité</a></footer>
+</main>
+<div class="stick" id="stick" hidden><a class="btn" href="__STRIPE__">Obtenir mon audit complet, 19 €</a></div>
+
+<script>
+(function(root){
+  function decode(buf){
+    var t=new TextDecoder('utf-8').decode(buf);
+    if(t.indexOf('\uFFFD')>-1){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
+    return t.replace(/^\uFEFF/,'');
+  }
+  function detectDelim(lines){
+    var best=';',bc=-1;
+    [';','\t','|',','].forEach(function(d){
+      var c=0;lines.slice(0,40).forEach(function(l){c+=l.split(d).length-1});
+      if(c>bc){bc=c;best=d}
+    });
+    return best;
+  }
+  function parseCSV(text,d){
+    var rows=[],row=[],f='',q=false;
+    for(var i=0;i<text.length;i++){
+      var c=text[i];
+      if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+      else if(c==='"') q=true;
+      else if(c===d){row.push(f);f=''}
+      else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);f='';rows.push(row);row=[] }
+      else f+=c;
+    }
+    if(f!==''||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  function mkDate(y,m,d){
+    var dt=new Date(Date.UTC(y,m-1,d));
+    return (dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d)?dt:null;
+  }
+  function parseDate(s){
+    s=String(s==null?'':s).trim();
+    var m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?!\d)/);
+    if(m){var y=+m[3];if(y<100)y+=2000;return mkDate(y,+m[2],+m[1])}
+    m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+    if(m)return mkDate(+m[1],+m[2],+m[3]);
+    return null;
+  }
+  function parseNum(s){
+    if(s==null)return null;
+    s=String(s).replace(/€|EUR/gi,'').replace(/[\s\u00a0\u202f]/g,'');
+    if(!s)return null;
+    var neg=false;
+    if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
+    if(/[-−–]$/.test(s)){neg=true;s=s.slice(0,-1)}
+    if(/^[-−–]/.test(s)){neg=true;s=s.slice(1)}
+    if(/^\+/.test(s))s=s.slice(1);
+    if(/,/.test(s)&&/\./.test(s)){
+      if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
+      else s=s.replace(/,/g,'');
+    } else s=s.replace(',','.');
+    if(!/^\d+(\.\d+)?$/.test(s))return null;
+    var v=parseFloat(s);return neg?-v:v;
+  }
+  function plain(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+  function findHeader(rows){
+    for(var i=0;i<Math.min(rows.length,60);i++){
+      var c=rows[i].map(plain);
+      var hasDate=c.some(function(x){return /date/.test(x)});
+      var hasLab=c.some(function(x){return /libelle|operation|description|detail|intitule|motif|label/.test(x)});
+      var hasAmt=c.some(function(x){return /debit|montant|amount|somme/.test(x)});
+      if(hasDate&&(hasLab||hasAmt)&&(hasAmt)){
+        var m={idx:i,date:-1,label:-1,debit:-1,credit:-1,amount:-1};
+        c.forEach(function(x,j){
+          if(/date/.test(x)&&(m.date<0||(/oper/.test(x)&&!/oper/.test(c[m.date]))))m.date=j;
+          else if(/libelle|description|intitule|motif|label/.test(x)&&m.label<0)m.label=j;
+          else if(/debit/.test(x)&&m.debit<0)m.debit=j;
+          else if(/credit/.test(x)&&m.credit<0)m.credit=j;
+          else if(/montant|amount|somme/.test(x)&&m.amount<0)m.amount=j;
+          else if(/operation|detail/.test(x)&&m.label<0)m.label=j;
+        });
+        if(m.date>=0&&(m.debit>=0||m.amount>=0))return m;
+      }
+    }
+    return null;
+  }
+  var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE)\b/g;
+  function norm(raw){
+    var s=String(raw).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    s=s.replace(/\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?/g,' ').replace(PREFIX,' ').replace(/[0-9]+/g,' ').replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+    return s;
+  }
+  function keyOf(n){
+    var t=n.split(' ').filter(function(x){return x.length>=2});
+    if(!t.length)return '';
+    return t.slice(0,2).join(' ');
+  }
+  function nice(raw){
+    var n=norm(raw).split(' ').filter(function(x){return x.length>=2}).slice(0,4);
+    return n.map(function(w){return w.charAt(0)+w.slice(1).toLowerCase()}).join(' ')||'Prélèvement';
+  }
+  var ESS=/\b(LOYER|IMPOT|IMPOTS|DGFIP|TRESOR|URSSAF|CAF|CPAM|MUTUELLE|PRET|CREDIT IMMO|EDF|ENGIE|ELECTRICITE|ENERGIE|TOTALENERGIES|GAZ|EAU|SYNDIC|COPROPRIETE|CRECHE|CANTINE|ECOLE|SALAIRE)\b|\bASSUR/;
+  function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+  var DAY=86400000;
+
+  function analyse(text){
+    var lines=text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()!==''});
+    if(lines.length<3)return {error:'format'};
+    var d=detectDelim(lines);
+    var rows=parseCSV(text,d).filter(function(r){return r.some(function(c){return String(c).trim()!==''})});
+    var map=findHeader(rows),tx=[],sawNeg=false,sawAmt=false,hasDebitCol=false;
+    var i=map?map.idx+1:0;
+    for(;i<rows.length;i++){
+      var r=rows[i],date=null,label='',out=null;
+      if(map){
+        date=parseDate(r[map.date]);if(!date)continue;
+        label=map.label>=0?String(r[map.label]||''):'';
+        if(!label){var best='';r.forEach(function(c,j){if(j!==map.date&&parseNum(c)==null&&!parseDate(c)&&String(c).length>best.length)best=String(c)});label=best}
+        if(map.debit>=0){
+          hasDebitCol=true;
+          var dv=parseNum(r[map.debit]);
+          if(dv!=null&&dv!==0){out=Math.abs(dv);sawAmt=true;sawNeg=true}
+        } else if(map.amount>=0){
+          var v=parseNum(r[map.amount]);
+          if(v!=null){sawAmt=true;if(v<0){out=-v;sawNeg=true}}
+        }
+      } else {
+        var di=-1;
+        for(var j=0;j<r.length;j++){if(parseDate(r[j])){di=j;break}}
+        if(di<0)continue;
+        date=parseDate(r[di]);
+        var best2='',val=null;
+        for(var k=0;k<r.length;k++){
+          if(k===di)continue;
+          var cell=String(r[k]).trim();
+          var nv=parseNum(cell);
+          if(nv==null){if(!parseDate(cell)&&cell.length>best2.length)best2=cell}
+          else if(val==null&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))val=nv;
+        }
+        label=best2;
+        if(val!=null){sawAmt=true;if(val<0){out=-val;sawNeg=true}}
+      }
+      if(out!=null&&out>0&&label)tx.push({date:date,label:label,amount:out});
+    }
+    if(!sawAmt)return {error:'format'};
+    if(!sawNeg&&!hasDebitCol)return {error:'signs'};
+    var allDates=rows.map(function(r){return null});
+    if(tx.length<3)return {error:'none',months:0};
+    var min=Math.min.apply(null,tx.map(function(t){return +t.date})),max=Math.max.apply(null,tx.map(function(t){return +t.date}));
+    var months=(max-min)/(30.44*DAY);
+
+    var groups={};
+    tx.forEach(function(t){
+      var n=norm(t.label),k=keyOf(n);if(!k)return;
+      (groups[k]=groups[k]||[]).push({date:t.date,amount:t.amount,label:t.label,norm:n});
+    });
+    var items=[],ess=[];
+    Object.keys(groups).forEach(function(k){
+      var g=groups[k].sort(function(a,b){return a.amount-b.amount});
+      var clusters=[],cur=null;
+      g.forEach(function(t){
+        if(!cur||t.amount>cur.first*1.06+0.3){cur={first:t.amount,rows:[]};clusters.push(cur)}
+        cur.rows.push(t);
+      });
+      clusters.forEach(function(c){
+        var seen={},rs=c.rows.filter(function(t){var s=+t.date;if(seen[s])return false;seen[s]=1;return true}).sort(function(a,b){return a.date-b.date});
+        if(rs.length<2)return;
+        if(g.length>rs.length*3)return;
+        if(rs.length===2&&!(g.length===2&&/PRLV|PRELEV|SEPA/i.test(rs[0].label)))return;
+        var gaps=[];for(var x=1;x<rs.length;x++)gaps.push((rs[x].date-rs[x-1].date)/DAY);
+        var mGood=gaps.filter(function(g2){return g2>=24&&g2<=38}).length;
+        var yGood=gaps.filter(function(g2){return g2>=350&&g2<=380}).length;
+        var freq=null;
+        if(mGood>=1&&mGood/gaps.length>=0.6)freq='mois';
+        else if(yGood>=1)freq='an';
+        if(!freq)return;
+        var amt=median(rs.map(function(t){return t.amount}));
+        var it={key:k,label:nice(rs[rs.length-1].label),monthly:freq==='mois'?amt:amt/12,annual:freq==='mois'?amt*12:amt,amount:amt,freq:freq,count:rs.length,last:rs[rs.length-1].date};
+        if(ESS.test(rs[0].norm))ess.push(it);else items.push(it);
+      });
+    });
+    items.sort(function(a,b){return b.annual-a.annual});
+    return {items:items,essentials:ess,months:months,rows:tx.length};
+  }
+  root.Fantomes={analyse:analyse,decode:decode,_parseNum:parseNum,_parseDate:parseDate};
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var eur=function(n){return (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2})+" €"};
+  var MSG={
+    pdf:"Ce fichier est un PDF, que je ne lis pas encore. Dans l’espace client de ta banque, cherche l’export au format CSV.",
+    xls:"Ce fichier est au format Excel. Ouvre-le, puis enregistre-le au format CSV et choisis-le à nouveau.",
+    big:"Ce fichier est trop volumineux. Exporte une période plus courte (12 mois au maximum).",
+    format:"Je n’ai pas réussi à lire ce fichier. Écris-moi à fantomes.audit@gmail.com en précisant le nom de ta banque : ça m’aide à la prendre en charge.",
+    signs:"Dans ce fichier, je n’arrive pas à distinguer tes dépenses de tes rentrées d’argent. Essaie un export avec les colonnes « Débit » et « Crédit », ou des montants négatifs pour les dépenses.",
+    none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète : essaie avec 3 à 12 mois."
+  };
+  function msg(k,extra){var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
+  function render(r){
+    if(r.error){msg(r.error==="none"?"none":r.error);return}
+    var it=r.items;
+    if(!it.length){msg(r.months<1.8?"none":"none");return}
+    $("msg").hidden=true;
+    var tot=it.reduce(function(s,x){return s+x.annual},0);
+    var top=it[0],rest=it.slice(1),restTot=rest.reduce(function(s,x){return s+x.annual},0);
+    var mo=Math.max(1,Math.round(r.months));
+    $("period").textContent="Ton relevé couvre environ "+mo+" mois.";
+    $("tot").textContent=eur(tot);
+    $("totl").textContent="par an en "+it.length+" prélèvement"+(it.length>1?"s":"")+" régulier"+(it.length>1?"s":"")+" à vérifier.";
+    $("gn").textContent=top.label;
+    var f=top.freq==="mois"?eur(top.amount)+" par mois, soit "+eur(top.annual)+" par an":eur(top.annual)+" par an";
+    $("gd").textContent=f+". Vu "+top.count+" fois, dernier prélèvement le "+top.last.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+".";
+    var n=[];
+    if(r.essentials.length)n.push(r.essentials.length+" prélèvement"+(r.essentials.length>1?"s":"")+" qui ressemble"+(r.essentials.length>1?"nt":"")+" à des charges incontournables (loyer, énergie, assurance, impôts) "+(r.essentials.length>1?"sont mis":"est mis")+" de côté.");
+    if(mo<3)n.push("Avec "+mo+" mois seulement, certains prélèvements peuvent m’échapper : 3 à 12 mois donnent un résultat plus fiable.");
+    $("note").textContent=n.join(" ");
+    $("restl").textContent=rest.length?(rest.length+" autre"+(rest.length>1?"s":"")+" prélèvement"+(rest.length>1?"s":"")+" régulier"+(rest.length>1?"s":"")+", soit "+eur(restTot)+" par an"):"Aucun autre prélèvement régulier détecté";
+    $("cmp").textContent=top.annual>=19?"Rien que ton prélèvement le plus coûteux représente "+eur(top.annual)+" par an. L’audit complet coûte 19 €, une seule fois.":"L’audit complet coûte 19 €, une seule fois. Il est rentabilisé dès que tu résilies 19 € de prélèvements que tu n’utilises plus.";
+    $("res").hidden=false;$("stick").hidden=false;
+    $("period").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  $("f").addEventListener("change",function(){
+    var file=this.files&&this.files[0];if(!file)return;
+    var n=file.name||"";
+    if(/\.pdf$/i.test(n)||file.type==="application/pdf"){msg("pdf");return}
+    if(/\.xlsx?$/i.test(n)){msg("xls");return}
+    if(file.size>5*1024*1024){msg("big");return}
+    var rd=new FileReader();
+    rd.onload=function(){var r;try{r=window.Fantomes.analyse(window.Fantomes.decode(rd.result))}catch(e){r={error:"format"}}render(r)};
+    rd.onerror=function(){msg("format")};
+    rd.readAsArrayBuffer(file);
+  });
+})();
+</script>
+</body>
+</html>
