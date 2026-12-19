@@ -90,7 +90,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     </div>
     <p class="small" style="margin-top:12px" id="note"></p>
 
-    <section class="blk">
+    <section class="blk" id="locked">
       <h2>Le reste de ton audit</h2>
       <div class="lock"><span id="restl"></span><b>Après paiement</b></div>
       <div class="lock"><span>Ta liste complète, classée par coût annuel</span><b>Après paiement</b></div>
@@ -98,7 +98,9 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       <div class="lock"><span>Le total que tu récupères sur l’année</span><b>Après paiement</b></div>
     </section>
 
-    <section class="blk" style="margin-top:0;border-top:0;padding-top:0">
+    <section class="blk" id="full" hidden></section>
+
+    <section class="blk" id="buy" style="margin-top:0;border-top:0;padding-top:0">
       <h2>Voilà ce que ton relevé a déjà montré.</h2>
       <p id="cmp"></p>
       <div class="price">
@@ -321,6 +323,26 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     signs:"Dans ce fichier, je n’arrive pas à distinguer tes dépenses de tes rentrées d’argent. Essaie un export avec les colonnes « Débit » et « Crédit », ou des montants négatifs pour les dépenses.",
     none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète : essaie avec 3 à 12 mois."
   };
+  var GIFT=/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function letter(x){
+    var m=x.freq==="mois"?eur(x.amount)+" par mois":eur(x.amount)+" par an";
+    return "[Ton prénom et ton nom]\n[Ton adresse]\n\n"+x.label+"\nService clients\n\nLe [date]\n\nObjet : résiliation de mon abonnement\nNuméro de client ou de contrat : [à compléter]\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon abonnement "+x.label+", pour lequel un montant de "+m+" est prélevé sur mon compte.\n\nJe vous demande de mettre fin à ce contrat dans les délais prévus par vos conditions générales, de cesser tout prélèvement à partir de cette date et de m’envoyer une confirmation écrite de la résiliation.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Signature]";
+  }
+  function showFull(it,tot){
+    $("locked").hidden=true;$("buy").hidden=true;$("stick").hidden=true;
+    var h='<h2>Ton audit complet</h2><p class="small">Accès offert. Repère ceux que tu n’utilises plus. Attention, un prélèvement régulier n’est pas forcément oublié.</p>';
+    it.forEach(function(x,i){
+      var f=x.freq==="mois"?eur(x.amount)+" par mois":eur(x.amount)+" par an";
+      h+='<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="display:flex;justify-content:space-between;gap:10px;cursor:pointer"><span><b>'+(i+1)+'. '+esc(x.label)+'</b><br><span class="small">'+f+', vu '+x.count+' fois</span></span><b style="white-space:nowrap">'+eur(x.annual)+' / an</b></summary>'+
+        '<p class="small" style="margin-top:10px">Lettre de résiliation, à compléter puis envoyer par e-mail, depuis ton espace client ou en recommandé :</p>'+
+        '<textarea readonly rows="14" style="width:100%;font:inherit;font-size:.85rem;padding:10px;border:1px solid var(--line);border-radius:4px;margin-top:8px" id="lt'+i+'">'+esc(letter(x))+'</textarea>'+
+        '<button type="button" class="btn" style="margin-top:10px" data-l="lt'+i+'">Copier la lettre</button></details>';
+    });
+    h+='<div class="price" style="margin-top:22px"><div class="big">'+eur(tot)+'</div><p>par an au total. Chaque abonnement que tu résilies, c’est autant de récupéré.</p></div>';
+    var el=$("full");el.innerHTML=h;el.hidden=false;
+    el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
+  }
   function msg(k,extra){var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
   function render(r){
     if(r.error){msg(r.error==="none"?"none":r.error);return}
@@ -345,6 +367,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     $("restl").textContent=rest.length?(rest.length+" autre"+(rest.length>1?"s":"")+" prélèvement"+(rest.length>1?"s":"")+" régulier"+(rest.length>1?"s":"")+", soit "+eur(restTot)+" par an"):"Aucun autre prélèvement régulier détecté";
     $("cmp").textContent=top.annual>=19?"Rien que ton prélèvement le plus coûteux représente "+eur(top.annual)+" par an. L’audit complet coûte 19 €, une seule fois.":"L’audit complet coûte 19 €, une seule fois. Il est rentabilisé dès que tu résilies 19 € de prélèvements que tu n’utilises plus.";
     $("res").hidden=false;$("stick").hidden=false;
+    if(GIFT)showFull(it,tot);
     $("period").scrollIntoView({behavior:"smooth",block:"start"});
   }
   $("f").addEventListener("change",function(){
