@@ -71,10 +71,13 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
 
   <div class="pickwrap">
     <span class="pick">Choisir mon relevé (CSV)</span>
-    <input id="f" type="file" accept=".csv,.txt,text/csv,text/plain,application/vnd.ms-excel" aria-label="Choisir mon relevé au format CSV">
+    <input id="f" type="file" multiple aria-label="Choisir un ou plusieurs relevés au format CSV">
   </div>
   <p class="how">Dans l’espace client de ta banque, cherche « télécharger mes opérations » au format CSV, sur 3 à 12 mois. Plus la période est longue, plus le résultat est fiable.</p>
+  <p class="how"><strong>Ta banque donne un fichier par mois</strong> (Sumeria, par exemple) ? Choisis plusieurs mois à la fois, ou ajoute-les l’un après l’autre.</p>
+  <p class="how" id="files" hidden><span id="filesl"></span> <button type="button" id="reset" style="font:inherit;color:var(--ink);background:none;border:0;padding:8px 0;text-decoration:underline;cursor:pointer">Recommencer à zéro</button></p>
   <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
+  <div id="diag" class="msg" hidden><p>Pour m’aider, copie ces lignes dans ton message. Les noms et les chiffres y sont masqués :</p><pre id="diagt" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin-top:8px"></pre></div>
 
   <div id="res" hidden>
     <div class="card">
@@ -133,80 +136,115 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
 <script>
 (function(root){
   function decode(buf){
-    var t=new TextDecoder('utf-8').decode(buf);
-    if(t.indexOf('\uFFFD')>-1){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
+    var b=new Uint8Array(buf),n=Math.min(b.length,400),even=0,odd=0;
+    for(var i=0;i<n;i++){if(b[i]===0){if(i%2)odd++;else even++}}
+    var enc=b[0]===0xFF&&b[1]===0xFE?'utf-16le':b[0]===0xFE&&b[1]===0xFF?'utf-16be':odd>n/5?'utf-16le':even>n/5?'utf-16be':'utf-8';
+    var t=new TextDecoder(enc).decode(buf);
+    if(enc==='utf-8'&&t.indexOf('\uFFFD')>-1){try{t=new TextDecoder('windows-1252').decode(buf)}catch(e){}}
     return t.replace(/^\uFEFF/,'');
   }
-  function detectDelim(lines){
-    var best=';',bc=-1;
-    [';','\t','|',','].forEach(function(d){
-      var c=0;lines.slice(0,40).forEach(function(l){c+=l.split(d).length-1});
-      if(c>bc){bc=c;best=d}
-    });
-    return best;
+  // Certains fichiers nommés .csv sont en réalité des PDF ou des classeurs Excel.
+  function sniff(buf){
+    var b=new Uint8Array(buf).subarray(0,300),s='';
+    for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+    if(/^%PDF/.test(s))return 'pdf';
+    if(/^PK\x03\x04/.test(s)||/^\xD0\xCF\x11\xE0/.test(s)||/^\s*(?:\xEF\xBB\xBF)?\s*<(?:html|table|\?xml|!doctype)/i.test(s))return 'xls';
+    return null;
   }
-  function parseCSV(text,d){
+  function parseCSV(text,d,noQuotes){
     var rows=[],row=[],f='',q=false;
     for(var i=0;i<text.length;i++){
       var c=text[i];
       if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
-      else if(c==='"') q=true;
+      else if(c==='"'&&!noQuotes&&/^\s*=?$/.test(f)){q=true;f=''}
       else if(c===d){row.push(f);f=''}
       else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n')i++; row.push(f);f='';rows.push(row);row=[] }
       else f+=c;
     }
     if(f!==''||row.length){row.push(f);rows.push(row)}
-    return rows;
+    return rows.filter(function(r){return r.some(function(x){return x.trim()!==''})});
   }
   function mkDate(y,m,d){
     var dt=new Date(Date.UTC(y,m-1,d));
     return (dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d)?dt:null;
   }
-  function parseDate(s){
-    s=String(s==null?'':s).trim();
-    var m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})(?!\d)/);
-    if(m){var y=+m[3];if(y<100)y+=2000;return mkDate(y,+m[2],+m[1])}
-    m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+  var MONTHS=[/^jan/,/^(fev|feb)/,/^mar/,/^(avr|apr)/,/^(mai|may)/,/^(juin|jun)/,/^(juil|jul)/,/^(aou|aug)/,/^sep/,/^oct/,/^nov/,/^dec/];
+  function monthNo(w){for(var i=0;i<12;i++)if(MONTHS[i].test(w))return i+1;return 0}
+  function fullYear(y){y=+y;return y<100?y+2000:y}
+  // us : dates au format mois/jour/année
+  function parseDate(s,us){
+    s=plain(s).replace(/^(lun|mar|mer|jeu|ven|sam|dim|mon|tue|wed|thu|fri|sat|sun)[a-z]*[.,]?\s+(?=\S*\d)/,'');
+    var m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)/);
+    if(m)return us?mkDate(fullYear(m[3]),+m[1],+m[2]):mkDate(fullYear(m[3]),+m[2],+m[1]);
+    m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?!\d)/)||s.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/);
     if(m)return mkDate(+m[1],+m[2],+m[3]);
+    m=s.match(/^(\d{1,2})(?:er)?[\s\-\/.]+([a-z]{3,9})[\s\-\/.,]+(\d{4}|\d{2})(?!\d)/);
+    if(m&&monthNo(m[2]))return mkDate(fullYear(m[3]),monthNo(m[2]),+m[1]);
+    m=s.match(/^([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})(?!\d)/);
+    if(m&&monthNo(m[1]))return mkDate(+m[3],monthNo(m[1]),+m[2]);
     return null;
+  }
+  function isUS(rows){
+    var us=false;
+    for(var i=0;i<rows.length;i++)for(var j=0;j<rows[i].length;j++){
+      var m=rows[i][j].trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-]\d{2,4}(?!\d)/);
+      if(m&&+m[1]>12)return false;
+      if(m&&+m[2]>12)us=true;
+    }
+    return us;
   }
   function parseNum(s){
     if(s==null)return null;
-    s=String(s).replace(/€|EUR/gi,'').replace(/[\s\u00a0\u202f]/g,'');
+    s=String(s).replace(/€|EUROS?|EUR/gi,'').replace(/[\s\u00a0\u202f'’]/g,'').replace(/[−–]/g,'-');
     if(!s)return null;
     var neg=false;
     if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
-    if(/[-−–]$/.test(s)){neg=true;s=s.slice(0,-1)}
-    if(/^[-−–]/.test(s)){neg=true;s=s.slice(1)}
+    if(/-$/.test(s)){neg=true;s=s.slice(0,-1)}
+    if(/^-/.test(s)){neg=true;s=s.slice(1)}
     if(/^\+/.test(s))s=s.slice(1);
     if(/,/.test(s)&&/\./.test(s)){
       if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
       else s=s.replace(/,/g,'');
     } else s=s.replace(',','.');
-    if(!/^\d+(\.\d+)?$/.test(s))return null;
+    if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))return null;
     var v=parseFloat(s);return neg?-v:v;
   }
   function plain(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
   function findHeader(rows){
     for(var i=0;i<Math.min(rows.length,60);i++){
-      var c=rows[i].map(plain);
-      var hasDate=c.some(function(x){return /date/.test(x)});
-      var hasLab=c.some(function(x){return /libelle|operation|description|detail|intitule|motif|label/.test(x)});
-      var hasAmt=c.some(function(x){return /debit|montant|amount|somme/.test(x)});
-      if(hasDate&&(hasLab||hasAmt)&&(hasAmt)){
-        var m={idx:i,date:-1,label:-1,debit:-1,credit:-1,amount:-1};
-        c.forEach(function(x,j){
-          if(/date/.test(x)&&(m.date<0||(/oper/.test(x)&&!/oper/.test(c[m.date]))))m.date=j;
-          else if(/libelle|description|intitule|motif|label/.test(x)&&m.label<0)m.label=j;
-          else if(/debit/.test(x)&&m.debit<0)m.debit=j;
-          else if(/credit/.test(x)&&m.credit<0)m.credit=j;
-          else if(/montant|amount|somme/.test(x)&&m.amount<0)m.amount=j;
-          else if(/operation|detail/.test(x)&&m.label<0)m.label=j;
-        });
-        if(m.date>=0&&(m.debit>=0||m.amount>=0))return m;
-      }
+      if(rows[i].some(function(x){return parseDate(x)}))continue;
+      var c=rows[i].map(plain),used={};
+      var pick=function(list){
+        for(var p=0;p<list.length;p++)for(var j=0;j<c.length;j++){
+          if(!used[j]&&list[p].test(c[j])&&!/solde|balance|iban|frais|\bfee|devise|currency/.test(c[j])){used[j]=1;return j}
+        }
+        return -1;
+      };
+      var m={idx:i};
+      m.date=pick([/date.*oper/,/^date$/,/date/,/^(jour|day|quand|started|completed)\b/]);
+      if(m.date<0)continue;
+      c.forEach(function(x,j){if(/date/.test(x))used[j]=1});
+      m.amount=pick([/debit.*credit|credit.*debit/]);
+      if(m.amount<0){
+        m.debit=pick([/^debit|montant.*debit|debit.*(eur|montant|amount)/,/^(depenses?|sorties?|retraits?)\b/,/paid out|money out|withdraw|outflow/]);
+        m.credit=pick([/credit/,/^(recettes?|entrees?|depots?)\b/,/paid in|money in|deposit|inflow/]);
+        if(m.debit<0)m.amount=pick([/^(montant|amount|somme)$/,/montant|amount|somme/,/^(valeur|value|total|prix)\b/]);
+      } else m.debit=m.credit=-1;
+      m.label=pick([/libelle|description|intitule|label/,/marchand|merchant|payee|partner name|beneficiaire|contrepartie|counterparty|tiers/,/motif|communication|objet|details?\b/,/^(operation|transaction|nature|nom|name|titre|title)s?$/,/operation/]);
+      if(m.debit>=0||m.amount>=0)return m;
     }
     return null;
+  }
+  // Colonne qui indique le sens de l'opération : D/C, Débit/Crédit, -/+
+  var OUT=/^(d|db|debit|debite|-|sortie|sortant|depense|out|outgoing|outcome|expense|envoye|sent)$/,IN=/^(c|cr|credit|credite|\+|entree|entrant|recette|revenu|in|incoming|income|recu|received)$/;
+  function findSense(rows,from){
+    var w=rows.reduce(function(a,r){return Math.max(a,r.length)},0);
+    for(var j=0;j<w;j++){
+      var ok=0,out=0,all=0;
+      for(var i=from;i<rows.length;i++){var x=plain(rows[i][j]);if(!x)continue;all++;if(OUT.test(x)){ok++;out++}else if(IN.test(x))ok++}
+      if(out&&ok>=all*0.9)return j;
+    }
+    return -1;
   }
   var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE)\b/g;
   function norm(raw){
@@ -227,48 +265,76 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
   var DAY=86400000;
 
-  function analyse(text){
-    var lines=text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()!==''});
-    if(lines.length<3)return {error:'format'};
-    var d=detectDelim(lines);
-    var rows=parseCSV(text,d).filter(function(r){return r.some(function(c){return String(c).trim()!==''})});
-    var map=findHeader(rows),tx=[],sawNeg=false,sawAmt=false,hasDebitCol=false;
-    var i=map?map.idx+1:0;
-    for(;i<rows.length;i++){
-      var r=rows[i],date=null,label='',out=null;
-      if(map){
-        date=parseDate(r[map.date]);if(!date)continue;
-        label=map.label>=0?String(r[map.label]||''):'';
-        if(!label){var best='';r.forEach(function(c,j){if(j!==map.date&&parseNum(c)==null&&!parseDate(c)&&String(c).length>best.length)best=String(c)});label=best}
-        if(map.debit>=0){
-          hasDebitCol=true;
-          var dv=parseNum(r[map.debit]);
-          if(dv!=null&&dv!==0){out=Math.abs(dv);sawAmt=true;sawNeg=true}
-        } else if(map.amount>=0){
-          var v=parseNum(r[map.amount]);
-          if(v!=null){sawAmt=true;if(v<0){out=-v;sawNeg=true}}
-        }
+  function extract(rows,map){
+    var tx=[],amounts=0,sawNeg=false,from=map?map.idx+1:0,sense=findSense(rows,from),us=isUS(rows);
+    for(var i=from;i<rows.length;i++){
+      var r=rows[i],di=-1,label='',out=null,v=null,j;
+      if(map)di=parseDate(r[map.date],us)?map.date:-1;
+      else for(j=0;j<r.length;j++)if(parseDate(r[j],us)){di=j;break}
+      if(di<0)continue;
+      if(map&&map.label>=0)label=String(r[map.label]||'').trim();
+      if(!label)r.forEach(function(c,k){c=c.trim();if(k!==di&&k!==sense&&parseNum(c)==null&&!parseDate(c,us)&&c.length>label.length)label=c});
+      if(map&&map.debit>=0){
+        v=parseNum(r[map.debit]);
+        if(v){out=Math.abs(v);amounts++;sawNeg=true}
+        else if(map.credit>=0&&parseNum(r[map.credit])!=null){amounts++;sawNeg=true}
       } else {
-        var di=-1;
-        for(var j=0;j<r.length;j++){if(parseDate(r[j])){di=j;break}}
-        if(di<0)continue;
-        date=parseDate(r[di]);
-        var best2='',val=null;
-        for(var k=0;k<r.length;k++){
-          if(k===di)continue;
-          var cell=String(r[k]).trim();
-          var nv=parseNum(cell);
-          if(nv==null){if(!parseDate(cell)&&cell.length>best2.length)best2=cell}
-          else if(val==null&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))val=nv;
+        if(map)v=parseNum(r[map.amount]);
+        else for(j=0;j<r.length&&v==null;j++){
+          var cell=r[j].trim();
+          if(j!==di&&!parseDate(cell,us)&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))v=parseNum(cell);
         }
-        label=best2;
-        if(val!=null){sawAmt=true;if(val<0){out=-val;sawNeg=true}}
+        if(v!=null){
+          amounts++;
+          if(sense>=0&&v>0&&OUT.test(plain(r[sense])))v=-v;
+          if(v<0){out=-v;sawNeg=true}
+        }
       }
-      if(out!=null&&out>0&&label)tx.push({date:date,label:label,amount:out});
+      if(out&&label)tx.push({date:parseDate(r[di],us),label:label,amount:out});
     }
-    if(!sawAmt)return {error:'format'};
-    if(!sawNeg&&!hasDebitCol)return {error:'signs'};
-    var allDates=rows.map(function(r){return null});
+    return {tx:tx,amounts:amounts,sawNeg:sawNeg,mapped:!!map};
+  }
+  // Essaie chaque séparateur et garde la lecture qui donne le plus d'opérations.
+  function read(text){
+    var best=null,unwrapped=text.split(/\r\n|\n|\r/).map(function(l){
+      return /^\s*".*"[;,\s]*$/.test(l)?l.trim().replace(/^"|"[;,\s]*$/g,'').replace(/""/g,'"'):l;
+    }).join('\n');
+    [[text,false],[unwrapped,false],[text,true]].forEach(function(v){
+      [';','\t','|',','].forEach(function(d){
+        if(v[0].indexOf(d)<0)return;
+        var rows=parseCSV(v[0],d,v[1]),map=findHeader(rows);
+        (map?[map,null]:[null]).forEach(function(m){
+          var x=extract(rows,m);
+          x.score=x.amounts*(m?1.5:1)+(x.sawNeg?0.5:0);
+          if(x.amounts&&(!best||x.score>best.score))best=x;
+        });
+      });
+    });
+    return best;
+  }
+
+  // Aperçu sans données personnelles : lettres et chiffres masqués, sauf les mots d'en-tête connus.
+  var KNOWN=/^(date|jour|heure|libelle|description|montant|debit|credit|solde|devise|type|categorie|operation|transaction|valeur|sens|statut|amount|balance|currency|label|status|category|name|nom|time|eur|reference|motif|compte|de|du|en)s?$/;
+  function shape(text){
+    return text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()}).slice(0,4).map(function(l){
+      return l.slice(0,200).replace(/[A-Za-zÀ-ÿ]+/g,function(w){return KNOWN.test(plain(w))?w:'x'.repeat(Math.min(w.length,4))}).replace(/\d/g,'9').replace(/[^\x00-\x7FÀ-ÿ€−–’\u00a0\u202f]/g,'?');
+    }).join('\n');
+  }
+
+  function analyse(input){
+    var texts=[].concat(input),tx=[],bad=null;
+    texts.forEach(function(text,fi){
+      var x=read(text);
+      if(!x||!x.sawNeg){bad=bad||{error:x?'signs':'format',index:fi};return}
+      // Deux relevés qui se chevauchent : une même opération n'est comptée qu'une fois.
+      var before={},here={};
+      tx.forEach(function(t){before[t.id]=(before[t.id]||0)+1});
+      x.tx.forEach(function(t){
+        t.id=+t.date+'|'+t.amount+'|'+t.label;here[t.id]=(here[t.id]||0)+1;
+        if(here[t.id]>(before[t.id]||0))tx.push(t);
+      });
+    });
+    if(bad)return bad;
     if(tx.length<3)return {error:'none',months:0};
     var min=Math.min.apply(null,tx.map(function(t){return +t.date})),max=Math.max.apply(null,tx.map(function(t){return +t.date}));
     var months=(max-min)/(30.44*DAY);
@@ -290,7 +356,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         var seen={},rs=c.rows.filter(function(t){var s=+t.date;if(seen[s])return false;seen[s]=1;return true}).sort(function(a,b){return a.date-b.date});
         if(rs.length<2)return;
         if(g.length>rs.length*3)return;
-        if(rs.length===2&&!(g.length===2&&/PRLV|PRELEV|SEPA/i.test(rs[0].label)))return;
+        if(rs.length===2&&!(g.length===2&&(/PRLV|PRELEV|SEPA/i.test(rs[0].label)||Math.abs(rs[0].amount-rs[1].amount)<0.005)))return;
         var gaps=[];for(var x=1;x<rs.length;x++)gaps.push((rs[x].date-rs[x-1].date)/DAY);
         var mGood=gaps.filter(function(g2){return g2>=24&&g2<=38}).length;
         var yGood=gaps.filter(function(g2){return g2>=350&&g2<=380}).length;
@@ -307,7 +373,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     items.sort(function(a,b){return b.annual-a.annual});
     return {items:items,essentials:ess,months:months,rows:tx.length,stale:stale};
   }
-  root.Fantomes={analyse:analyse,decode:decode,_parseNum:parseNum,_parseDate:parseDate};
+  root.Fantomes={analyse:analyse,decode:decode,sniff:sniff,shape:shape,_parseNum:parseNum,_parseDate:parseDate};
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
@@ -321,7 +387,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     big:"Ce fichier est trop volumineux. Exporte une période plus courte (12 mois au maximum).",
     format:"Je n’ai pas réussi à lire ce fichier. Écris-moi à fantomes.audit@gmail.com en précisant le nom de ta banque : ça m’aide à la prendre en charge.",
     signs:"Dans ce fichier, je n’arrive pas à distinguer tes dépenses de tes rentrées d’argent. Essaie un export avec les colonnes « Débit » et « Crédit », ou des montants négatifs pour les dépenses.",
-    none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète : essaie avec 3 à 12 mois."
+    none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète. Si ta banque donne un fichier par mois, ajoute les autres mois avec le même bouton."
   };
   var GIFT=/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -343,12 +409,12 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     var el=$("full");el.innerHTML=h;el.hidden=false;
     el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
   }
-  function msg(k,extra){var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
+  function msg(k){$("diag").hidden=true;var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
   function render(r){
     if(r.error){msg(r.error==="none"?"none":r.error);return}
     var it=r.items;
     if(!it.length){msg(r.months<1.8?"none":"none");return}
-    $("msg").hidden=true;
+    $("msg").hidden=true;$("diag").hidden=true;
     var tot=it.reduce(function(s,x){return s+x.annual},0);
     var top=it[0],rest=it.slice(1),restTot=rest.reduce(function(s,x){return s+x.annual},0);
     var mo=Math.max(1,Math.round(r.months));
@@ -370,16 +436,53 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     if(GIFT)showFull(it,tot);
     $("period").scrollIntoView({behavior:"smooth",block:"start"});
   }
+  var loaded=[];
+  function showFiles(){
+    var n=loaded.length;$("files").hidden=!n;
+    $("filesl").textContent=n+(n>1?" fichiers lus.":" fichier lu.");
+  }
+  function readFile(file){
+    return new Promise(function(ok){
+      var n=file.name||"";
+      if(/\.pdf$/i.test(n)||file.type==="application/pdf")return ok({error:"pdf"});
+      if(/\.(xlsx?|numbers|ods)$/i.test(n))return ok({error:"xls"});
+      if(file.size>5*1024*1024)return ok({error:"big"});
+      var rd=new FileReader();
+      rd.onload=function(){
+        var kind=window.Fantomes.sniff(rd.result);if(kind)return ok({error:kind});
+        var t=window.Fantomes.decode(rd.result),r;
+        try{r=window.Fantomes.analyse(t)}catch(e){r={error:"format"}}
+        ok(r.error==="format"||r.error==="signs"?{error:r.error,shape:window.Fantomes.shape(t)}:{text:t});
+      };
+      rd.onerror=function(){ok({error:"format"})};
+      rd.readAsArrayBuffer(file);
+    });
+  }
+  $("reset").addEventListener("click",function(){
+    loaded=[];showFiles();["msg","diag","res","stick","full"].forEach(function(i){$(i).hidden=true});
+  });
   $("f").addEventListener("change",function(){
-    var file=this.files&&this.files[0];if(!file)return;
-    var n=file.name||"";
-    if(/\.pdf$/i.test(n)||file.type==="application/pdf"){msg("pdf");return}
-    if(/\.xlsx?$/i.test(n)){msg("xls");return}
-    if(file.size>5*1024*1024){msg("big");return}
-    var rd=new FileReader();
-    rd.onload=function(){var r;try{r=window.Fantomes.analyse(window.Fantomes.decode(rd.result))}catch(e){r={error:"format"}}render(r)};
-    rd.onerror=function(){msg("format")};
-    rd.readAsArrayBuffer(file);
+    var input=this,files=[].slice.call(input.files||[]);if(!files.length)return;
+    Promise.all(files.map(readFile)).then(function(rs){
+      input.value="";
+      var bad=null,name="";
+      rs.forEach(function(r,i){
+        if(r.error){if(!bad){bad=r;name=files[i].name}}
+        else if(loaded.indexOf(r.text)<0)loaded.push(r.text);
+      });
+      showFiles();
+      if(bad){
+        // Les mois déjà lus restent affichés : seul le fichier en échec est signalé.
+        if(loaded.length)render(window.Fantomes.analyse(loaded));
+        var shown=!$("res").hidden;
+        msg(bad.error);
+        if(shown){$("res").hidden=false;$("stick").hidden=GIFT;$("msg").scrollIntoView({block:"center"})}
+        if(files.length>1)$("msg").textContent=name+" : "+$("msg").textContent;
+        if(bad.shape){$("diagt").textContent=bad.shape;$("diag").hidden=false}
+        return;
+      }
+      render(window.Fantomes.analyse(loaded));
+    });
   });
 })();
 </script>
