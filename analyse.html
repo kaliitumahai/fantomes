@@ -171,9 +171,23 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   var MONTHS=[/^jan/,/^(fev|feb)/,/^mar/,/^(avr|apr)/,/^(mai|may)/,/^(juin|jun)/,/^(juil|jul)/,/^(aou|aug)/,/^sep/,/^oct/,/^nov/,/^dec/];
   function monthNo(w){for(var i=0;i<12;i++)if(MONTHS[i].test(w))return i+1;return 0}
   function fullYear(y){y=+y;return y<100?y+2000:y}
-  // us : dates au format mois/jour/année
-  function parseDate(s,us){
-    s=plain(s).replace(/^(lun|mar|mer|jeu|ven|sam|dim|mon|tue|wed|thu|fri|sat|sun)[a-z]*[.,]?\s+(?=\S*\d)/,'');
+  // Année des dates écrites « 05/11 » (Sumeria) : déduite de la fin de période indiquée dans le fichier.
+  function periodEnd(text){
+    var m=text.match(/\bau\s+(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{4})/i)||text.match(/\bau\s+(\d{1,2}(?:er)?\s+[A-Za-zÀ-ÿ]{3,9}\.?\s+\d{4})/i);
+    if(m&&parseDate(m[1]))return parseDate(m[1]);
+    var last=null;
+    (text.match(/\b\d{1,2}\/\d{1,2}\/20\d{2}\b/g)||[]).forEach(function(x){var d=parseDate(x);if(d&&(!last||d>last))last=d});
+    return last||new Date();
+  }
+  // us : dates au format mois/jour/année ; end : fin de période, pour les dates sans année
+  function parseDate(s,us,end){
+    s=plain(s);
+    var sh=end&&s.match(/^(\d{1,2})\/(\d{1,2})$/);
+    if(sh){
+      var y=end.getUTCFullYear(),dt=mkDate(y,+sh[2],+sh[1]);
+      return !dt||dt-end>20*DAY?mkDate(y-1,+sh[2],+sh[1])||dt:dt;
+    }
+    s=s.replace(/^(lun|mar|mer|jeu|ven|sam|dim|mon|tue|wed|thu|fri|sat|sun)[a-z]*[.,]?\s+(?=\S*\d)/,'');
     var m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4}|\d{2})(?!\d)/);
     if(m)return us?mkDate(fullYear(m[3]),+m[1],+m[2]):mkDate(fullYear(m[3]),+m[2],+m[1]);
     m=s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?!\d)/)||s.match(/^((?:19|20)\d{2})(\d{2})(\d{2})$/);
@@ -210,9 +224,10 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     var v=parseFloat(s);return neg?-v:v;
   }
   function plain(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
-  function findHeader(rows){
+  function findHeaders(rows,end){
+    var maps=[];
     for(var i=0;i<Math.min(rows.length,60);i++){
-      if(rows[i].some(function(x){return parseDate(x)}))continue;
+      if(rows[i].some(function(x){return parseDate(x,false,end)}))continue;
       var c=rows[i].map(plain),used={};
       var pick=function(list){
         for(var p=0;p<list.length;p++)for(var j=0;j<c.length;j++){
@@ -222,7 +237,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       };
       var m={idx:i};
       m.date=pick([/date.*oper/,/^date$/,/date/,/^(jour|day|quand|started|completed)\b/]);
-      if(m.date<0)continue;
+      if(m.date<0&&!(c.some(function(x){return /debit/.test(x)})&&c.some(function(x){return /credit/.test(x)})))continue;
       c.forEach(function(x,j){if(/date/.test(x))used[j]=1});
       m.amount=pick([/debit.*credit|credit.*debit/]);
       if(m.amount<0){
@@ -231,9 +246,10 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(m.debit<0)m.amount=pick([/^(montant|amount|somme)$/,/montant|amount|somme/,/^(valeur|value|total|prix)\b/]);
       } else m.debit=m.credit=-1;
       m.label=pick([/libelle|description|intitule|label/,/marchand|merchant|payee|partner name|beneficiaire|contrepartie|counterparty|tiers/,/motif|communication|objet|details?\b/,/^(operation|transaction|nature|nom|name|titre|title)s?$/,/operation/]);
-      if(m.debit>=0||m.amount>=0)return m;
+      m.width=c.length;
+      if(m.debit>=0||m.amount>=0)maps.push(m);
     }
-    return null;
+    return maps.slice(0,5);
   }
   // Colonne qui indique le sens de l'opération : D/C, Débit/Crédit, -/+
   var OUT=/^(d|db|debit|debite|-|sortie|sortant|depense|out|outgoing|outcome|expense|envoye|sent)$/,IN=/^(c|cr|credit|credite|\+|entree|entrant|recette|revenu|in|incoming|income|recu|received)$/;
@@ -265,24 +281,27 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
   var DAY=86400000;
 
-  function extract(rows,map){
+  function extract(rows,map,end){
     var tx=[],amounts=0,sawNeg=false,from=map?map.idx+1:0,sense=findSense(rows,from),us=isUS(rows);
     for(var i=from;i<rows.length;i++){
       var r=rows[i],di=-1,label='',out=null,v=null,j;
-      if(map)di=parseDate(r[map.date],us)?map.date:-1;
-      else for(j=0;j<r.length;j++)if(parseDate(r[j],us)){di=j;break}
+      if(map&&map.date>=0)di=parseDate(r[map.date],us,end)?map.date:-1;
+      else for(j=0;j<r.length;j++)if(parseDate(r[j],us,end)){di=j;break}
       if(di<0)continue;
       if(map&&map.label>=0)label=String(r[map.label]||'').trim();
-      if(!label)r.forEach(function(c,k){c=c.trim();if(k!==di&&k!==sense&&parseNum(c)==null&&!parseDate(c,us)&&c.length>label.length)label=c});
+      if(parseDate(label,us,end))label='';
+      if(!label)r.forEach(function(c,k){c=c.trim();if(k!==di&&k!==sense&&parseNum(c)==null&&!parseDate(c,us,end)&&c.length>label.length)label=c});
       if(map&&map.debit>=0){
-        v=parseNum(r[map.debit]);
+        // Certaines lignes ont une colonne de plus que l'en-tête : on compte alors depuis la fin.
+        var sh=r.length>map.width&&String(r[map.debit]).trim()&&parseNum(r[map.debit])==null?r.length-map.width:0;
+        v=parseNum(r[map.debit+sh]);
         if(v){out=Math.abs(v);amounts++;sawNeg=true}
-        else if(map.credit>=0&&parseNum(r[map.credit])!=null){amounts++;sawNeg=true}
+        else if(map.credit>=0&&parseNum(r[map.credit+sh])!=null){amounts++;sawNeg=true}
       } else {
         if(map)v=parseNum(r[map.amount]);
         else for(j=0;j<r.length&&v==null;j++){
           var cell=r[j].trim();
-          if(j!==di&&!parseDate(cell,us)&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))v=parseNum(cell);
+          if(j!==di&&!parseDate(cell,us,end)&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))v=parseNum(cell);
         }
         if(v!=null){
           amounts++;
@@ -290,21 +309,31 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
           if(v<0){out=-v;sawNeg=true}
         }
       }
-      if(out&&label)tx.push({date:parseDate(r[di],us),label:label,amount:out});
+      if(out&&label&&!/^\s*virement interne/i.test(label))tx.push({date:parseDate(r[di],us,end),raw:label,label:merchant(label),amount:out});
     }
     return {tx:tx,amounts:amounts,sawNeg:sawNeg,mapped:!!map};
   }
+  // Garde le nom du marchand : « Paiement carte X1234 : NETFLIX.COM / Réf. interne : 4f3a… » donne « NETFLIX.COM ».
+  function merchant(s){
+    var t=s.replace(/r[ée]f(?:[ée]rence)?s?\.?\s*(?:interne|mandat|unique)?\s*:?\s*[0-9a-f]{4,}[0-9a-f\-]*/gi,' ').replace(/\b[0-9a-f]{8}-[0-9a-f\-]{12,}\b/gi,' ');
+    var m=t.match(/^\s*(?:paiement|transaction)\s+(?:par\s+)?carte\b[^:\n]*:\s*(\S[^\n]*)/i);
+    if(m)return m[1].trim();
+    m=t.match(/^\s*(pr[ée]l[èe]vement(?:\s+sepa)?)\s+(?:[ée]mis\s+|re[çc]u\s+)?(?:de|par|pour|vers|en faveur de|au profit de)\s+(\S[^\n]*)/i)||t.match(/^\s*(pr[ée]l[èe]vement(?:\s+sepa)?)\b[^:\n]*:\s*(\S[^\n]*)/i);
+    if(m)return m[1]+' '+m[2].replace(/\s+pour\s.*$/i,'').trim();
+    t=t.trim();
+    return t||s;
+  }
   // Essaie chaque séparateur et garde la lecture qui donne le plus d'opérations.
   function read(text){
-    var best=null,unwrapped=text.split(/\r\n|\n|\r/).map(function(l){
+    var best=null,end=periodEnd(text),unwrapped=text.split(/\r\n|\n|\r/).map(function(l){
       return /^\s*".*"[;,\s]*$/.test(l)?l.trim().replace(/^"|"[;,\s]*$/g,'').replace(/""/g,'"'):l;
     }).join('\n');
     [[text,false],[unwrapped,false],[text,true]].forEach(function(v){
       [';','\t','|',','].forEach(function(d){
         if(v[0].indexOf(d)<0)return;
-        var rows=parseCSV(v[0],d,v[1]),map=findHeader(rows);
-        (map?[map,null]:[null]).forEach(function(m){
-          var x=extract(rows,m);
+        var rows=parseCSV(v[0],d,v[1]),maps=findHeaders(rows,end);
+        maps.concat([null]).forEach(function(m){
+          var x=extract(rows,m,end);
           x.score=x.amounts*(m?1.5:1)+(x.sawNeg?0.5:0);
           if(x.amounts&&(!best||x.score>best.score))best=x;
         });
@@ -316,7 +345,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   // Aperçu sans données personnelles : lettres et chiffres masqués, sauf les mots d'en-tête connus.
   var KNOWN=/^(date|jour|heure|libelle|description|montant|debit|credit|solde|devise|type|categorie|operation|transaction|valeur|sens|statut|amount|balance|currency|label|status|category|name|nom|time|eur|reference|motif|compte|de|du|en)s?$/;
   function shape(text){
-    return text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()}).slice(0,4).map(function(l){
+    return text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()}).slice(0,14).map(function(l){
       return l.slice(0,200).replace(/[A-Za-zÀ-ÿ]+/g,function(w){return KNOWN.test(plain(w))?w:'x'.repeat(Math.min(w.length,4))}).replace(/\d/g,'9').replace(/[^\x00-\x7FÀ-ÿ€−–’\u00a0\u202f]/g,'?');
     }).join('\n');
   }
@@ -330,12 +359,12 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       var before={},here={};
       tx.forEach(function(t){before[t.id]=(before[t.id]||0)+1});
       x.tx.forEach(function(t){
-        t.id=+t.date+'|'+t.amount+'|'+t.label;here[t.id]=(here[t.id]||0)+1;
+        t.id=+t.date+'|'+t.amount+'|'+t.raw;here[t.id]=(here[t.id]||0)+1;
         if(here[t.id]>(before[t.id]||0))tx.push(t);
       });
     });
     if(bad)return bad;
-    if(tx.length<3)return {error:'none',months:0};
+    if(tx.length<3)return {error:'none',months:0,rows:tx.length};
     var min=Math.min.apply(null,tx.map(function(t){return +t.date})),max=Math.max.apply(null,tx.map(function(t){return +t.date}));
     var months=(max-min)/(30.44*DAY);
 
@@ -437,9 +466,9 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     $("period").scrollIntoView({behavior:"smooth",block:"start"});
   }
   var loaded=[];
-  function showFiles(){
+  function showFiles(rows){
     var n=loaded.length;$("files").hidden=!n;
-    $("filesl").textContent=n+(n>1?" fichiers lus.":" fichier lu.");
+    $("filesl").textContent=n+(n>1?" fichiers lus":" fichier lu")+(rows!=null?", "+rows+" dépense"+(rows>1?"s":"")+" trouvée"+(rows>1?"s":""):"")+".";
   }
   function readFile(file){
     return new Promise(function(ok){
@@ -470,10 +499,11 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(r.error){if(!bad){bad=r;name=files[i].name}}
         else if(loaded.indexOf(r.text)<0)loaded.push(r.text);
       });
-      showFiles();
+      var res=loaded.length?window.Fantomes.analyse(loaded):null;
+      showFiles(res?res.rows:null);
       if(bad){
         // Les mois déjà lus restent affichés : seul le fichier en échec est signalé.
-        if(loaded.length)render(window.Fantomes.analyse(loaded));
+        if(res)render(res);
         var shown=!$("res").hidden;
         msg(bad.error);
         if(shown){$("res").hidden=false;$("stick").hidden=GIFT;$("msg").scrollIntoView({block:"center"})}
@@ -481,7 +511,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(bad.shape){$("diagt").textContent=bad.shape;$("diag").hidden=false}
         return;
       }
-      render(window.Fantomes.analyse(loaded));
+      render(res);
     });
   });
 })();
