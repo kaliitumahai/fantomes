@@ -79,6 +79,12 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
   <div id="diag" class="msg" hidden><p>Pour m’aider, copie ces lignes dans ton message. Les noms et les chiffres y sont masqués :</p><pre id="diagt" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;margin-top:8px"></pre></div>
 
+  <div id="curbox" class="card" hidden>
+    <label for="cur"><strong>Devise de ton relevé</strong></label>
+    <select id="cur" style="display:block;width:100%;min-height:48px;margin-top:8px;padding:10px;font:inherit;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:6px"></select>
+    <p class="small" id="curn" style="margin-top:8px" aria-live="polite"></p>
+  </div>
+
   <div id="res" hidden>
     <div class="card">
       <p class="small" id="period"></p>
@@ -121,7 +127,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
 
     <section class="blk" style="margin-top:0">
       <h2>Questions</h2>
-      <details><summary>Est-ce que ça marche avec ma banque ?</summary><p>Oui, si elle te permet d’exporter ton relevé en CSV. Si ton fichier n’est pas lu, écris-moi : ça m’aide à améliorer l’outil.</p></details>
+      <details><summary>Est-ce que ça marche avec ma banque ?</summary><p>Oui, si elle te permet d’exporter ton relevé en CSV, dans n’importe quelle devise. Les montants ne sont pas convertis. Si ton fichier n’est pas lu, écris-moi : ça m’aide à améliorer l’outil.</p></details>
       <details><summary>Combien de temps ça me prend ?</summary><p>Quelques minutes pour récupérer ton relevé. Le reste est fait pour toi.</p></details>
       <details><summary>Et si je veux arrêter ?</summary><p>Il n’y a rien à arrêter : c’est un paiement unique. Et tu es remboursé sous 14 jours si l’audit ne te convient pas.</p></details>
       <details><summary>À quoi sert exactement ce que je paie ?</summary><p>À classer tes prélèvements, à repérer ceux que tu n’utilises plus et à rédiger les lettres de résiliation.</p></details>
@@ -207,21 +213,80 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     }
     return us;
   }
-  function parseNum(s){
+  // Devises en circulation (codes ISO 4217).
+  var ISO='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG'.split(' ');
+  var THREE=/^(BHD|IQD|JOD|KWD|LYD|OMR|TND)$/; // devises à trois décimales
+  // Écritures courantes. null : le signe est partagé par plusieurs devises, on ne devine pas.
+  var SIGN={'€':'EUR',EURO:'EUR',EUROS:'EUR',XPF:'XPF',FCFP:'XPF',CFP:'XPF',FRANCPACIFIQUE:'XPF',FRANCSPACIFIQUE:'XPF',FRANCCFP:'XPF',FRANCSCFP:'XPF',
+    FCFA:null,CFA:null,F:null,FR:null,FRS:null,FS:null,SFR:'CHF','$':null,US$:'USD',$US:'USD',USD$:'USD',CA$:'CAD',C$:null,$CA:'CAD',CAD$:'CAD',A$:'AUD',AU$:'AUD',$AU:'AUD',NZ$:'NZD',$NZ:'NZD',HK$:'HKD',$HK:'HKD',S$:'SGD',R$:'BRL',MX$:'MXN',$MX:'MXN',NT$:'TWD',
+    '£':null,'£E':'EGP','¥':null,'₹':'INR',RS:null,'₽':'RUB','₩':'KRW','₺':'TRY',TL:'TRY','₫':'VND','₴':'UAH','₪':'ILS','₦':'NGN','₱':null,'₲':'PYG','₡':'CRC','₸':'KZT','₾':'GEL','₼':'AZN','֏':'AMD','₵':'GHS','฿':'THB','៛':'KHR','₭':'LAK','₮':'MNT','৳':'BDT','؋':'AFN',KR:null,'ZŁ':'PLN',ZL:'PLN','KČ':'CZK',KC:'CZK',FT:'HUF',LEI:null,DH:null,DHS:null,DT:'TND',DA:'DZD',RM:'MYR',RP:'IDR',R:null,KSH:'KES'};
+  // Signe partagé : devise la plus probable, présentée comme une supposition que la personne peut corriger.
+  var LIKELY={F:'XPF',FR:'CHF',FRS:'CHF',FS:'CHF',FCFA:'XOF',CFA:'XOF','$':'USD',C$:'CAD','£':'GBP','¥':'JPY',RS:'INR','₱':'PHP',KR:'SEK',LEI:'RON',DH:'MAD',DHS:'AED',R:'ZAR'};
+  function likely(s){
+    s=String(s||'');if(/^\s*[A-Za-zÀ-ÿ]/.test(s)&&!/\d/.test(s)){var h=s.match(/[$£¥₱]|\bFCFA\b/);return h?LIKELY[h[0]]:null}
+    return LIKELY[s.replace(/[0-9.,'’()+\-−–\s\u00a0\u202f]/g,'').toUpperCase()]||null;
+  }
+  // Rend le code de la devise, null si le signe est ambigu, undefined si ce n'est pas une devise.
+  function curOf(s){
+    var t=String(s==null?'':s).replace(/[\s\u00a0\u202f.]/g,'').toUpperCase();
+    if(!t)return undefined;
+    if(ISO.indexOf(t)>-1)return t;
+    return Object.prototype.hasOwnProperty.call(SIGN,t)?SIGN[t]:undefined;
+  }
+  // Cherche une devise dans un titre de colonne ou une ligne d'introduction.
+  function curIn(s){
+    s=String(s||'');
+    if(/\bF\.?\s?CFP\b|\bCFP\b|francs?\s+pacifique/i.test(s))return 'XPF';
+    var w=s.match(/[A-Z]{3}(?![A-Za-zÀ-ÿ])|euros?\b|EUROS?\b|[€₹₽₩₺₫₴₪₦₲₡₸₾₼₵฿₭₮]/g)||[];
+    for(var i=0;i<w.length;i++){var c=curOf(w[i]);if(c&&(w[i].length!==3||!new RegExp('[A-Za-zÀ-ÿ]'+w[i]).test(s)))return c}
+    return null;
+  }
+  // Découpe « -1 790 XPF » en signe, chiffres et devise. any : accepte un code devise devant le nombre.
+  function money(s,any){
     if(s==null)return null;
-    s=String(s).replace(/€|EUROS?|EUR/gi,'').replace(/[\s\u00a0\u202f'’]/g,'').replace(/[−–]/g,'-');
-    if(!s)return null;
-    var neg=false;
-    if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1)}
-    if(/-$/.test(s)){neg=true;s=s.slice(0,-1)}
-    if(/^-/.test(s)){neg=true;s=s.slice(1)}
-    if(/^\+/.test(s))s=s.slice(1);
-    if(/,/.test(s)&&/\./.test(s)){
-      if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replace(/\./g,'').replace(',','.');
-      else s=s.replace(/,/g,'');
-    } else s=s.replace(',','.');
-    if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))return null;
-    var v=parseFloat(s);return neg?-v:v;
+    s=String(s).replace(/[\u00a0\u202f\u2009]/g,' ').replace(/[−–]/g,'-').trim();
+    var m=s.match(/^([^0-9]*)([0-9](?:[0-9.,\s'’]*[0-9.,])?)([^0-9]*)$/);
+    if(!m)return null;
+    var a=m[1],b=m[2],z=m[3],neg=/-/.test(a+z)||(/\(/.test(a)&&/\)/.test(z)),cur;
+    if(/(^|[\s\-+(])[.,]$/.test(a)){b='0'+a.slice(-1)+b;a=a.slice(0,-1)}
+    a=a.replace(/[\s\-+(]/g,'');z=z.replace(/[\s\-+)]/g,'');
+    if(a&&z&&curOf(a)!==undefined&&curOf(z)!==undefined)return {neg:neg,num:b,cur:curOf(z)||curOf(a)};
+    if(a&&z)return null;
+    if(a||z){
+      cur=curOf(a||z);if(cur===undefined)return null;
+      if(a&&!any&&/^[A-Z.]+$/i.test(a)&&!/^(EUR|USD|XPF|CHF|GBP)$/i.test(a))return null;
+    }
+    return {neg:neg,num:b,cur:cur||null};
+  }
+  // Signe décimal employé dans une série de montants, ou null si rien ne permet de le savoir.
+  function decSep(cells){
+    for(var i=0;i<cells.length;i++){
+      var m=money(cells[i],true);if(!m)continue;
+      var n=m.num.replace(/[\s'’]/g,''),c=n.lastIndexOf(','),d=n.lastIndexOf('.');
+      if(c>-1&&d>-1)return c>d?',':'.';
+      var p=Math.max(c,d),q=n.charAt(p);
+      if(p<0||n.indexOf(q)!==p)continue;
+      var after=n.length-p-1;
+      if((after&&after!==3)||p>3||n.charAt(0)==='0')return q;
+    }
+    return null;
+  }
+  // « 12.500 » vaut douze mille cinq cents, sauf si le point sert de décimale dans le fichier ou si la devise a trois décimales.
+  function parseNum(s,o){
+    o=o||{};
+    var m=money(s,o.any);if(!m)return null;
+    var n=m.num.replace(/[\s'’]/g,''),c=n.lastIndexOf(','),d=n.lastIndexOf('.');
+    if(c>-1&&d>-1)n=c>d?n.replace(/\./g,'').replace(',','.'):n.replace(/,/g,'');
+    else if(c>-1||d>-1){
+      var q=c>-1?',':'.',g=n.split(q);
+      if(g.length>2){if(!/^\d{1,3}([.,]\d{2,3})*[.,]\d{3}$/.test(n))return null;n=g.join('')}
+      else{
+        var th=/^[1-9]\d{0,2}[.,]\d{3}$/.test(n)&&(o.dec?o.dec!==q:!THREE.test(m.cur||o.cur||''));
+        n=g.join(th?'':'.');
+      }
+    }
+    if(!/^\d+(\.\d*)?$/.test(n))return null;
+    var v=parseFloat(n);return m.neg?-v:v;
   }
   function plain(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
   function findHeaders(rows,end){
@@ -262,7 +327,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     }
     return -1;
   }
-  var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE)\b/g;
+  var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE|XPF|FCFP|CFP|FCFA|XOF|XAF|CHF|USD|GBP|CAD)\b/g;
   function norm(raw){
     var s=String(raw).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     s=s.replace(/\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?/g,' ').replace(PREFIX,' ').replace(/[0-9]+/g,' ').replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
@@ -281,27 +346,57 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
   var DAY=86400000;
 
-  function extract(rows,map,end){
+  // Colonne qui donne la devise de chaque ligne ; la plus proche à droite du montant si plusieurs.
+  function findCurCol(rows,from,near){
+    var w=rows.reduce(function(a,r){return Math.max(a,r.length)},0),found=[];
+    for(var j=0;j<w;j++){
+      var ok=0,all=0;
+      for(var i=from;i<rows.length;i++){var x=(rows[i][j]||'').trim();if(!x)continue;all++;if(curOf(x))ok++}
+      if(ok>1&&ok>=all*0.9)found.push(j);
+    }
+    var after=found.filter(function(k){return k>near});
+    return after.length?after[0]:found.length?found[0]:-1;
+  }
+  // chosen : devise choisie par la personne ; dflt : devise supposée si le fichier n'en indique aucune.
+  function extract(rows,map,end,chosen,dflt){
     var tx=[],amounts=0,sawNeg=false,from=map?map.idx+1:0,sense=findSense(rows,from),us=isUS(rows);
+    var amt=map?[map.debit,map.credit,map.amount].filter(function(k){return k>=0}):[];
+    var curCol=findCurCol(rows,from,amt.length?Math.max.apply(null,amt):-1),fileCur=null,intro=true;
+    amt.forEach(function(k){fileCur=fileCur||curIn(rows[map.idx][k])});
+    var cells=[];
+    rows.forEach(function(r,i){
+      var dated=r.some(function(x){return parseDate(x,us,end)});
+      if(dated&&i>=from)intro=false;
+      if(intro&&!fileCur&&(!map||i<map.idx)){
+        var l=r.join(' ');
+        var m=l.match(/\d\s?([A-Z]{3}|€)(?![A-Za-zÀ-ÿ])/);
+        fileCur=/devise|currency|monnaie/i.test(l)||/\(\s*(?:[A-Z]{3}|euros?|€)\s*\)/i.test(l)||/\bF?\.?\s?CFP\b/.test(l)?curIn(l):m&&curOf(m[1])||null;
+      }
+      if(i>=from)(map?amt:Object.keys(r)).forEach(function(k){if(r[k])cells.push(r[k])});
+    });
+    var dec=decSep(cells),hint=null;
+    (map?amt.map(function(k){return rows[map.idx][k]}):[]).concat(cells.filter(function(c){return money(c,!!map)})).some(function(c){return hint=likely(c)});
     for(var i=from;i<rows.length;i++){
-      var r=rows[i],di=-1,label='',out=null,v=null,j;
+      var r=rows[i],di=-1,label='',out=null,v=null,vc=null,j;
       if(map&&map.date>=0)di=parseDate(r[map.date],us,end)?map.date:-1;
       else for(j=0;j<r.length;j++)if(parseDate(r[j],us,end)){di=j;break}
       if(di<0)continue;
+      var rowCur=curCol>=0?curOf(r[curCol])||null:null,o={any:!!map,dec:dec,cur:rowCur||chosen||fileCur||hint||dflt};
+      var num=function(c){var x=parseNum(c,o);if(x!=null)vc=money(c,o.any).cur||vc;return x};
       if(map&&map.label>=0)label=String(r[map.label]||'').trim();
       if(parseDate(label,us,end))label='';
-      if(!label)r.forEach(function(c,k){c=c.trim();if(k!==di&&k!==sense&&parseNum(c)==null&&!parseDate(c,us,end)&&c.length>label.length)label=c});
+      if(!label)r.forEach(function(c,k){c=c.trim();if(k!==di&&k!==sense&&k!==curCol&&parseNum(c)==null&&!parseDate(c,us,end)&&c.length>label.length)label=c});
       if(map&&map.debit>=0){
         // Certaines lignes ont une colonne de plus que l'en-tête : on compte alors depuis la fin.
-        var sh=r.length>map.width&&String(r[map.debit]).trim()&&parseNum(r[map.debit])==null?r.length-map.width:0;
-        v=parseNum(r[map.debit+sh]);
+        var sh=r.length>map.width&&String(r[map.debit]).trim()&&parseNum(r[map.debit],o)==null?r.length-map.width:0;
+        v=num(r[map.debit+sh]);
         if(v){out=Math.abs(v);amounts++;sawNeg=true}
-        else if(map.credit>=0&&parseNum(r[map.credit+sh])!=null){amounts++;sawNeg=true}
+        else if(map.credit>=0&&parseNum(r[map.credit+sh],o)!=null){amounts++;sawNeg=true}
       } else {
-        if(map)v=parseNum(r[map.amount]);
+        if(map)v=num(r[map.amount]);
         else for(j=0;j<r.length&&v==null;j++){
           var cell=r[j].trim();
-          if(j!==di&&!parseDate(cell,us,end)&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)))v=parseNum(cell);
+          if(j!==di&&!parseDate(cell,us,end)&&(/[.,]\d{1,2}\D*$/.test(cell)||/^\D*\d{1,5}\D*$/.test(cell)||/^\D*\d{1,3}(?:[\s\u00a0\u202f.,'’]\d{3})+\D*$/.test(cell)||/^[\-+−–]\s?\d+\D*$/.test(cell)))v=num(cell);
         }
         if(v!=null){
           amounts++;
@@ -309,7 +404,8 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
           if(v<0){out=-v;sawNeg=true}
         }
       }
-      if(out&&label&&!/^\s*virement interne/i.test(label))tx.push({date:parseDate(r[di],us,end),raw:label,label:merchant(label),amount:out});
+      var sure=vc||rowCur;
+      if(out&&label&&!/^\s*virement interne/i.test(label))tx.push({date:parseDate(r[di],us,end),raw:label,label:merchant(label),amount:out,cur:sure||chosen||fileCur||hint||dflt,sure:!!sure,known:!!(sure||fileCur)});
     }
     return {tx:tx,amounts:amounts,sawNeg:sawNeg,mapped:!!map};
   }
@@ -324,7 +420,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     return t||s;
   }
   // Essaie chaque séparateur et garde la lecture qui donne le plus d'opérations.
-  function read(text){
+  function read(text,chosen,dflt){
     var best=null,end=periodEnd(text),unwrapped=text.split(/\r\n|\n|\r/).map(function(l){
       return /^\s*".*"[;,\s]*$/.test(l)?l.trim().replace(/^"|"[;,\s]*$/g,'').replace(/""/g,'"'):l;
     }).join('\n');
@@ -333,7 +429,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(v[0].indexOf(d)<0)return;
         var rows=parseCSV(v[0],d,v[1]),maps=findHeaders(rows,end);
         maps.concat([null]).forEach(function(m){
-          var x=extract(rows,m,end);
+          var x=extract(rows,m,end,chosen,dflt);
           x.score=x.amounts*(m?1.5:1)+(x.sawNeg?0.5:0);
           if(x.amounts&&(!best||x.score>best.score))best=x;
         });
@@ -343,23 +439,24 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   }
 
   // Aperçu sans données personnelles : lettres et chiffres masqués, sauf les mots d'en-tête connus.
-  var KNOWN=/^(date|jour|heure|libelle|description|montant|debit|credit|solde|devise|type|categorie|operation|transaction|valeur|sens|statut|amount|balance|currency|label|status|category|name|nom|time|eur|reference|motif|compte|de|du|en)s?$/;
+  var KNOWN=/^(date|jour|heure|libelle|description|montant|debit|credit|solde|devise|type|categorie|operation|transaction|valeur|sens|statut|amount|balance|currency|label|status|category|name|nom|time|eur|reference|motif|compte|de|du|en|xpf|cfp|fcfp|fcfa|xof|xaf|chf|usd|cad|gbp|mad|dzd|tnd)s?$/;
   function shape(text){
     return text.split(/\r\n|\n|\r/).filter(function(l){return l.trim()}).slice(0,14).map(function(l){
-      return l.slice(0,200).replace(/[A-Za-zÀ-ÿ]+/g,function(w){return KNOWN.test(plain(w))?w:'x'.repeat(Math.min(w.length,4))}).replace(/\d/g,'9').replace(/[^\x00-\x7FÀ-ÿ€−–’\u00a0\u202f]/g,'?');
+      return l.slice(0,200).replace(/[A-Za-zÀ-ÿ]+/g,function(w){return KNOWN.test(plain(w))?w:'x'.repeat(Math.min(w.length,4))}).replace(/\d/g,'9').replace(/[^\x00-\x7FÀ-ÿ£¥\u20a0-\u20cf−–’\u00a0\u202f]/g,'?');
     }).join('\n');
   }
 
-  function analyse(input){
-    var texts=[].concat(input),tx=[],bad=null;
+  function analyse(input,opt){
+    opt=opt||{};
+    var texts=[].concat(input),tx=[],bad=null,dflt=opt.dflt||'EUR';
     texts.forEach(function(text,fi){
-      var x=read(text);
+      var x=read(text,opt.chosen,dflt);
       if(!x||!x.sawNeg){bad=bad||{error:x?'signs':'format',index:fi};return}
       // Deux relevés qui se chevauchent : une même opération n'est comptée qu'une fois.
       var before={},here={};
       tx.forEach(function(t){before[t.id]=(before[t.id]||0)+1});
       x.tx.forEach(function(t){
-        t.id=+t.date+'|'+t.amount+'|'+t.raw;here[t.id]=(here[t.id]||0)+1;
+        t.id=+t.date+'|'+t.amount+'|'+t.cur+'|'+t.raw;here[t.id]=(here[t.id]||0)+1;
         if(here[t.id]>(before[t.id]||0))tx.push(t);
       });
     });
@@ -371,7 +468,8 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     var groups={};
     tx.forEach(function(t){
       var n=norm(t.label),k=keyOf(n);if(!k)return;
-      (groups[k]=groups[k]||[]).push({date:t.date,amount:t.amount,label:t.label,norm:n});
+      k+='|'+t.cur;
+      (groups[k]=groups[k]||[]).push({cur:t.cur,date:t.date,amount:t.amount,label:t.label,norm:n});
     });
     var items=[],ess=[],stale=0;
     Object.keys(groups).forEach(function(k){
@@ -395,21 +493,41 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(!freq)return;
         if((max-rs[rs.length-1].date)/DAY>(freq==='mois'?45:400)){stale++;return}
         var amt=median(rs.map(function(t){return t.amount}));
-        var it={key:k,label:nice(rs[rs.length-1].label),monthly:freq==='mois'?amt:amt/12,annual:freq==='mois'?amt*12:amt,amount:amt,freq:freq,count:rs.length,last:rs[rs.length-1].date};
+        var it={key:k,cur:rs[0].cur,label:nice(rs[rs.length-1].label),monthly:freq==='mois'?amt:amt/12,annual:freq==='mois'?amt*12:amt,amount:amt,freq:freq,count:rs.length,last:rs[rs.length-1].date};
         if(ESS.test(rs[0].norm))ess.push(it);else items.push(it);
       });
     });
-    items.sort(function(a,b){return b.annual-a.annual});
-    return {items:items,essentials:ess,months:months,rows:tx.length,stale:stale};
+    // Les montants ne sont jamais convertis : la devise principale vient d'abord, les autres restent à part.
+    var nb={},cur=null,src=items.length?items:tx;
+    src.forEach(function(x){nb[x.cur]=(nb[x.cur]||0)+1;if(!cur||nb[x.cur]>nb[cur])cur=x.cur});
+    items.sort(function(a,b){return (b.cur===cur)-(a.cur===cur)||(a.cur<b.cur?-1:a.cur>b.cur?1:0)||b.annual-a.annual});
+    return {cur:cur,sure:tx.every(function(t){return t.sure}),known:tx.every(function(t){return t.known}),items:items,essentials:ess,months:months,rows:tx.length,stale:stale};
   }
-  root.Fantomes={analyse:analyse,decode:decode,sniff:sniff,shape:shape,_parseNum:parseNum,_parseDate:parseDate};
+  root.Fantomes={analyse:analyse,decode:decode,sniff:sniff,shape:shape,ISO:ISO,_parseNum:parseNum,_parseDate:parseDate};
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var eur=function(n){return (Math.round(n*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2})+" €"};
+  // Montant dans sa devise, avec le nombre de décimales qui lui correspond (aucune pour le franc Pacifique).
+  var fmt=function(n,cur){
+    try{
+      var d=new Intl.NumberFormat("fr-FR",{style:"currency",currency:cur}).resolvedOptions().maximumFractionDigits,p=Math.pow(10,d);
+      n=Math.round(n*p)/p;
+      return n.toLocaleString("fr-FR",{style:"currency",currency:cur,minimumFractionDigits:n%1?d:0,maximumFractionDigits:d});
+    }catch(e){return (Math.round(n*100)/100).toLocaleString("fr-FR")+" "+cur}
+  };
+  var curName=function(c){try{return new Intl.DisplayNames("fr",{type:"currency"}).of(c)||c}catch(e){return c}};
+  // Devises liées à l'euro par un taux fixe : le prix de 19 € peut y être indiqué sans suivre un cours.
+  var FIXED={EUR:1,XPF:119.3317,XOF:655.957,XAF:655.957};
+  // Devise supposée quand le fichier n'en indique aucune : franc Pacifique si le téléphone est réglé sur un de ces territoires, sinon euro.
+  function guess(){
+    try{if(/^Pacific\/(Tahiti|Marquesas|Gambier|Noumea|Wallis)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone))return "XPF"}catch(e){}
+    return "EUR";
+  }
+  var chosen="";
+  function run(texts){return window.Fantomes.analyse(texts,{chosen:chosen,dflt:guess()})}
   var MSG={
     pdf:"Ce fichier est un PDF, que je ne lis pas encore. Dans l’espace client de ta banque, cherche l’export au format CSV.",
     xls:"Ce fichier est au format Excel. Ouvre-le, puis enregistre-le au format CSV et choisis-le à nouveau.",
@@ -421,20 +539,20 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   var GIFT=/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function letter(x){
-    var m=x.freq==="mois"?eur(x.amount)+" par mois":eur(x.amount)+" par an";
+    var m=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
     return "[Ton prénom et ton nom]\n[Ton adresse]\n\n"+x.label+"\nService clients\n\nLe [date]\n\nObjet : résiliation de mon abonnement\nNuméro de client ou de contrat : [à compléter]\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon abonnement "+x.label+", pour lequel un montant de "+m+" est prélevé sur mon compte.\n\nJe vous demande de mettre fin à ce contrat dans les délais prévus par vos conditions générales, de cesser tout prélèvement à partir de cette date et de m’envoyer une confirmation écrite de la résiliation.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Signature]";
   }
-  function showFull(it,tot){
+  function showFull(it,tot,cur){
     $("locked").hidden=true;$("buy").hidden=true;$("stick").hidden=true;
     var h='<h2>Ton audit complet</h2><p class="small">Accès offert. Repère ceux que tu n’utilises plus. Attention, un prélèvement régulier n’est pas forcément oublié.</p>';
     it.forEach(function(x,i){
-      var f=x.freq==="mois"?eur(x.amount)+" par mois":eur(x.amount)+" par an";
-      h+='<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="display:flex;justify-content:space-between;gap:10px;cursor:pointer"><span><b>'+(i+1)+'. '+esc(x.label)+'</b><br><span class="small">'+f+', vu '+x.count+' fois</span></span><b style="white-space:nowrap">'+eur(x.annual)+' / an</b></summary>'+
+      var f=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
+      h+='<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="display:flex;justify-content:space-between;gap:10px;cursor:pointer"><span><b>'+(i+1)+'. '+esc(x.label)+'</b><br><span class="small">'+f+', vu '+x.count+' fois</span></span><b style="white-space:nowrap">'+fmt(x.annual,x.cur)+' / an</b></summary>'+
         '<p class="small" style="margin-top:10px">Lettre de résiliation, à compléter puis envoyer par e-mail, depuis ton espace client ou en recommandé :</p>'+
         '<textarea readonly rows="14" style="width:100%;font:inherit;font-size:.85rem;padding:10px;border:1px solid var(--line);border-radius:4px;margin-top:8px" id="lt'+i+'">'+esc(letter(x))+'</textarea>'+
         '<button type="button" class="btn" style="margin-top:10px" data-l="lt'+i+'">Copier la lettre</button></details>';
     });
-    h+='<div class="price" style="margin-top:22px"><div class="big">'+eur(tot)+'</div><p>par an au total. Chaque abonnement que tu résilies, c’est autant de récupéré.</p></div>';
+    h+='<div class="price" style="margin-top:22px"><div class="big">'+fmt(tot,cur)+'</div><p>par an au total'+(it.some(function(x){return x.cur!==cur})?', sans compter les prélèvements dans une autre devise':'')+'. Chaque abonnement que tu résilies, c’est autant de récupéré.</p></div>';
     // L'e-mail d'avis ne contient aucune donnée du relevé.
     var avis="mailto:audit.fantomes@outlook.com?subject="+encodeURIComponent("Mon avis sur Fantômes")+"&body="+encodeURIComponent("Bonjour,\r\n\r\nCe que l’audit m’a permis de trouver :\r\n\r\n\r\nCe que j’en ai pensé, en bien ou en moins bien :\r\n\r\n\r\nMon prénom :\r\n\r\nPublication sur le site avec mon prénom, en précisant que l’audit m’a été offert (oui ou non) :\r\n");
     h+='<div class="card"><h2>Ton avis m’aide</h2><p>Dis-moi ce que tu as trouvé et ce que tu en as pensé, même si tout n’était pas parfait.</p><a class="btn" style="margin-top:16px" href="'+esc(avis)+'">Laisser un avis</a><p class="small" style="margin-top:14px">Le bouton ouvre un e-mail à compléter. Rien de ton relevé n’y est ajouté, et je ne publie rien sans ton accord. Si rien ne s’ouvre, écris à <span style="overflow-wrap:anywhere">audit.fantomes@outlook.com</span>.</p></div>';
@@ -442,31 +560,42 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
   }
   function msg(k){$("diag").hidden=true;var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
-  function render(r){
+  // La devise n'est à choisir que si le fichier ne la donne pas ligne par ligne.
+  function showCur(r){
+    if(r.error||!r.cur){$("curbox").hidden=!chosen;return}
+    $("curbox").hidden=r.sure;
+    $("cur").value=r.cur;
+    $("curn").textContent=chosen?"Tu as choisi cette devise. Les montants ne sont pas convertis.":r.known?"Devise trouvée dans ton fichier. Si elle est fausse, change-la ici.":"Ton fichier n’indique pas clairement la devise : j’ai supposé celle-ci. Si ce n’est pas la bonne, change-la ici.";
+  }
+  function render(r,still){
+    showCur(r);
     if(r.error){msg(r.error==="none"?"none":r.error);return}
     var it=r.items;
     if(!it.length){msg(r.months<1.8?"none":"none");return}
     $("msg").hidden=true;$("diag").hidden=true;
-    var tot=it.reduce(function(s,x){return s+x.annual},0);
-    var top=it[0],rest=it.slice(1),restTot=rest.reduce(function(s,x){return s+x.annual},0);
+    var main=it.filter(function(x){return x.cur===r.cur}),others=it.length-main.length;
+    var tot=main.reduce(function(s,x){return s+x.annual},0);
+    var top=main[0],rest=main.slice(1),restTot=rest.reduce(function(s,x){return s+x.annual},0);
     var mo=Math.max(1,Math.round(r.months));
     $("period").textContent="Ton relevé couvre environ "+mo+" mois.";
-    $("tot").textContent=eur(tot);
-    $("totl").textContent="par an en "+it.length+" prélèvement"+(it.length>1?"s":"")+" régulier"+(it.length>1?"s":"")+" à vérifier.";
+    $("tot").textContent=fmt(tot,r.cur);
+    $("totl").textContent="par an en "+main.length+" prélèvement"+(main.length>1?"s":"")+" régulier"+(main.length>1?"s":"")+" à vérifier.";
     $("gn").textContent=top.label;
-    var f=top.freq==="mois"?eur(top.amount)+" par mois, soit "+eur(top.annual)+" par an":eur(top.annual)+" par an";
+    var f=top.freq==="mois"?fmt(top.amount,top.cur)+" par mois, soit "+fmt(top.annual,top.cur)+" par an":fmt(top.annual,top.cur)+" par an";
     $("gd").textContent=f+". Vu "+top.count+" fois, dernier prélèvement le "+top.last.toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})+".";
     var n=[];
+    if(others)n.push(others+" prélèvement"+(others>1?"s":"")+" dans une autre devise "+(others>1?"ne sont":"n’est")+" pas compté"+(others>1?"s":"")+" dans ce total, car je ne convertis pas les montants.");
     if(r.essentials.length)n.push(r.essentials.length+" prélèvement"+(r.essentials.length>1?"s":"")+" qui ressemble"+(r.essentials.length>1?"nt":"")+" à des charges incontournables (loyer, énergie, assurance, impôts) "+(r.essentials.length>1?"sont mis":"est mis")+" de côté.");
     if(r.stale)n.push(r.stale+" prélèvement"+(r.stale>1?"s":"")+" arrêté"+(r.stale>1?"s":"")+" depuis plusieurs mois "+(r.stale>1?"ne sont":"n’est")+" pas compté"+(r.stale>1?"s":"")+".");
     if(mo>24)n.push("Ton relevé couvre "+mo+" mois : seuls les prélèvements encore actifs sont comptés.");
     if(mo<3)n.push("Avec "+mo+" mois seulement, certains prélèvements peuvent m’échapper : 3 à 12 mois donnent un résultat plus fiable.");
     $("note").textContent=n.join(" ");
-    $("restl").textContent=rest.length?(rest.length+" autre"+(rest.length>1?"s":"")+" prélèvement"+(rest.length>1?"s":"")+" régulier"+(rest.length>1?"s":"")+", soit "+eur(restTot)+" par an"):"Aucun autre prélèvement régulier détecté";
-    $("cmp").textContent=top.annual>=19?"Rien que ton prélèvement le plus coûteux représente "+eur(top.annual)+" par an. L’audit complet coûte 19 €, une seule fois.":"L’audit complet coûte 19 €, une seule fois. Il est rentabilisé dès que tu résilies 19 € de prélèvements que tu n’utilises plus.";
+    $("restl").textContent=rest.length?(rest.length+" autre"+(rest.length>1?"s":"")+" prélèvement"+(rest.length>1?"s":"")+" régulier"+(rest.length>1?"s":"")+", soit "+fmt(restTot,r.cur)+" par an"):"Aucun autre prélèvement régulier détecté";
+    var rate=FIXED[r.cur],price=r.cur==="EUR"||!rate?"19 €":"19 € (environ "+fmt(Math.round(19*rate),r.cur)+")";
+    $("cmp").textContent=!rate||top.annual>=19*rate?"Rien que ton prélèvement le plus coûteux représente "+fmt(top.annual,r.cur)+" par an. L’audit complet coûte "+price+", une seule fois"+(rate?".":", payé en euros."):"L’audit complet coûte "+price+", une seule fois. Il est rentabilisé dès que tu résilies "+price+" de prélèvements que tu n’utilises plus.";
     $("res").hidden=false;$("stick").hidden=false;
-    if(GIFT)showFull(it,tot);
-    $("period").scrollIntoView({behavior:"smooth",block:"start"});
+    if(GIFT)showFull(it,tot,r.cur);
+    if(!still)$("period").scrollIntoView({behavior:"smooth",block:"start"});
   }
   var loaded=[];
   function showFiles(rows){
@@ -483,7 +612,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       rd.onload=function(){
         var kind=window.Fantomes.sniff(rd.result);if(kind)return ok({error:kind});
         var t=window.Fantomes.decode(rd.result),r;
-        try{r=window.Fantomes.analyse(t)}catch(e){r={error:"format"}}
+        try{r=run(t)}catch(e){r={error:"format"}}
         ok(r.error==="format"||r.error==="signs"?{error:r.error,shape:window.Fantomes.shape(t)}:{text:t});
       };
       rd.onerror=function(){ok({error:"format"})};
@@ -491,7 +620,16 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     });
   }
   $("reset").addEventListener("click",function(){
-    loaded=[];showFiles();["msg","diag","res","stick","full"].forEach(function(i){$(i).hidden=true});
+    loaded=[];chosen="";showFiles();["curbox","msg","diag","res","stick","full"].forEach(function(i){$(i).hidden=true});
+  });
+  // Liste des devises : les plus probables d'abord, puis toutes par ordre alphabétique.
+  (function(){
+    var opt=function(c){return '<option value="'+c+'">'+esc(curName(c))+" ("+c+")</option>"};
+    var all=window.Fantomes.ISO.slice().sort(function(a,b){return curName(a).localeCompare(curName(b),"fr")});
+    $("cur").innerHTML='<optgroup label="Les plus courantes">'+["EUR","XPF","CHF","CAD","USD","GBP","XOF","XAF","MAD","DZD","TND"].map(opt).join("")+'</optgroup><optgroup label="Toutes les devises">'+all.map(opt).join("")+"</optgroup>";
+  })();
+  $("cur").addEventListener("change",function(){
+    chosen=this.value;if(loaded.length)render(run(loaded),true);
   });
   $("f").addEventListener("change",function(){
     var input=this,files=[].slice.call(input.files||[]);if(!files.length)return;
@@ -502,7 +640,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         if(r.error){if(!bad){bad=r;name=files[i].name}}
         else if(loaded.indexOf(r.text)<0)loaded.push(r.text);
       });
-      var res=loaded.length?window.Fantomes.analyse(loaded):null;
+      var res=loaded.length?run(loaded):null;
       showFiles(res?res.rows:null);
       if(bad){
         // Les mois déjà lus restent affichés : seul le fichier en échec est signalé.
