@@ -435,6 +435,9 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         '<button type="button" class="btn" style="margin-top:10px" data-l="lt'+i+'">Copier la lettre</button></details>';
     });
     h+='<div class="price" style="margin-top:22px"><div class="big">'+eur(tot)+'</div><p>par an au total. Chaque abonnement que tu résilies, c’est autant de récupéré.</p></div>';
+    // L'e-mail d'avis ne contient aucune donnée du relevé.
+    var avis="mailto:fantomes.audit@gmail.com?subject="+encodeURIComponent("Mon avis sur Fantômes")+"&body="+encodeURIComponent("Bonjour,\r\n\r\nCe que l’audit m’a permis de trouver :\r\n\r\n\r\nCe que j’en ai pensé, en bien ou en moins bien :\r\n\r\n\r\nMon prénom :\r\n\r\nPublication sur le site avec mon prénom, en précisant que l’audit m’a été offert (oui ou non) :\r\n");
+    h+='<div class="card"><h2>Ton avis m’aide</h2><p>Dis-moi ce que tu as trouvé et ce que tu en as pensé, même si tout n’était pas parfait.</p><a class="btn" style="margin-top:16px" href="'+esc(avis)+'">Laisser un avis</a><p class="small" style="margin-top:14px">Le bouton ouvre un e-mail à compléter. Rien de ton relevé n’y est ajouté, et je ne publie rien sans ton accord. Si rien ne s’ouvre, écris à <span style="overflow-wrap:anywhere">fantomes.audit@gmail.com</span>.</p></div>';
     var el=$("full");el.innerHTML=h;el.hidden=false;
     el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
   }
