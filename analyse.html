@@ -68,7 +68,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
 </head>
 <body>
 <main class="wrap">
-  <div class="top"><a href="/commencer.html">← Retour</a><a href="/">Fantômes</a></div>
+  <div class="top"><a href="/">← Retour</a><a href="/">Fantômes</a></div>
 
   <h1 id="h1" tabindex="-1">Dépose ton relevé, vois ton premier fantôme.</h1>
   <p class="lead">Je repère les prélèvements qui reviennent chaque mois, et je te montre le plus coûteux. C’est gratuit.</p>
@@ -98,7 +98,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
       <dt>CIC et Crédit Mutuel</dt>
       <dd>Ouvre ton compte, touche <strong>Téléchargement</strong>, puis choisis le format <strong>CSV</strong> (parfois rangé dans « Autres »).</dd>
       <dt>Une autre banque ?</dt>
-      <dd>Cherche « Télécharger », « Exporter » ou « Historique des opérations ». Si tu ne trouves que des PDF, écris-moi à <a href="mailto:fantomes.audit@gmail.com">fantomes.audit@gmail.com</a> avec le nom de ta banque : je t’aide à trouver.</dd>
+      <dd>Cherche « Télécharger », « Exporter » ou « Historique des opérations ». Si tu ne trouves que des PDF, écris-moi à <a href="mailto:audit.fantomes@outlook.com">audit.fantomes@outlook.com</a> avec le nom de ta banque : je t’aide à trouver.</dd>
     </dl>
   </details>
   <p class="how"><strong>Ta banque donne un fichier par mois</strong> (Sumeria, par exemple) ? Choisis plusieurs mois à la fois, ou ajoute-les l’un après l’autre.</p>
@@ -149,7 +149,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
         <strong>Satisfait ou remboursé, 14 jours</strong>
         Écris à <a href="mailto:audit.fantomes@outlook.com">audit.fantomes@outlook.com</a> avec le mot « remboursement ». Tu es remboursé des 19 € sous 5 jours ouvrés, sans question, même si ton audit est déjà livré.
       </div>
-      <p class="small" style="margin-top:14px">Après le paiement, tu m’envoies ce même relevé par e-mail. Je te renvoie la liste complète et les lettres sous 48 heures. C’est une précommande : le service est réalisé à la main.</p>
+      <p class="small" style="margin-top:14px">Après le paiement, tu reviens sur cette page, tu déposes ce même relevé, et ta liste complète et tes lettres s’affichent tout de suite. Ton relevé reste sur ton téléphone.</p>
     </section>
 
     <section class="blk" style="margin-top:0">
@@ -571,7 +571,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
   }
   function showFull(it,tot,cur){
     $("locked").hidden=true;$("buy").hidden=true;$("stick").hidden=true;
-    var h='<h2>Ton audit complet</h2><p class="small">Accès offert. Repère ceux que tu n’utilises plus. Attention, un prélèvement régulier n’est pas forcément oublié.</p>';
+    var h='<h2>Ton audit complet</h2><p class="small">Merci ! Repère ceux que tu n’utilises plus. Attention, un prélèvement régulier n’est pas forcément oublié.</p>';
     it.forEach(function(x,i){
       var f=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
       h+='<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="display:flex;justify-content:space-between;gap:10px;cursor:pointer"><span><b>'+(i+1)+'. '+esc(x.label)+'</b><br><span class="small">'+f+', vu '+x.count+' fois</span></span><b style="white-space:nowrap">'+fmt(x.annual,x.cur)+' / an</b></summary>'+
@@ -586,6 +586,7 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     var el=$("full");el.innerHTML=h;el.hidden=false;
     el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
   }
+  if(GIFT){var hh=$("h1");if(hh){hh.textContent="Ton audit complet t’attend.";var nb=document.createElement("p");nb.className="safe";nb.innerHTML="<strong>C’est débloqué.</strong> Dépose ton relevé : tous tes prélèvements réguliers et une lettre de résiliation pour chacun vont s’afficher ici.";hh.parentNode.insertBefore(nb,hh.nextSibling);var ld=document.querySelector(".lead");if(ld)ld.hidden=true}}
   function msg(k){$("diag").hidden=true;var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
   // La devise n'est à choisir que si le fichier ne la donne pas ligne par ligne.
   function showCur(r){
