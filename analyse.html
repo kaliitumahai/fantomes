@@ -52,6 +52,11 @@ section.blk{padding:30px 0;border-top:1px solid var(--line);margin-top:26px}
 .guar{border:2px solid var(--ink);border-radius:6px;padding:18px;margin-top:20px;background:var(--white)}
 .guar strong{font-family:var(--serif);font-size:1.15rem;display:block;margin-bottom:6px}
 details{border-bottom:1px solid var(--line);padding:12px 0}
+.guide{background:var(--white);border:2px solid var(--ink);border-radius:6px;padding:4px 16px;margin-top:14px}
+.guide summary{font-size:1rem}
+.guide dl{margin:8px 0 10px;font-size:.95rem}
+.guide dt{font-weight:700;margin-top:12px;color:var(--ink)}
+.guide dd{margin:2px 0 0;color:var(--grey)}
 summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
 details p{margin-top:6px;color:var(--grey);font-size:1rem}
 .stick{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -74,6 +79,28 @@ footer{padding:28px 0 8px;font-size:.9rem;line-height:2.2;color:var(--grey);bord
     <input id="f" type="file" multiple aria-label="Choisir un ou plusieurs relevés au format CSV">
   </div>
   <p class="how">Dans l’espace client de ta banque, cherche « télécharger mes opérations » au format CSV, sur 3 à 12 mois. Plus la période est longue, plus le résultat est fiable.</p>
+  <details class="guide" id="guide">
+    <summary>Comment récupérer mon relevé CSV ? Le guide par banque</summary>
+    <p><strong>L’astuce :</strong> l’export se trouve presque toujours sur le <strong>site</strong> de ta banque, rarement dans l’appli. Fais-le depuis un ordinateur, ou ouvre le site de ta banque dans le navigateur de ton téléphone. Choisis le format <strong>CSV</strong> et une période de 3 à 12 mois.</p>
+    <dl>
+      <dt>Crédit Agricole</dt>
+      <dd>Menu <strong>Documents</strong>, puis <strong>Télécharger l’historique des opérations</strong>. Coche ton compte, choisis le format <strong>CSV</strong> (pas XLSX) et la période, puis <strong>Valider</strong>.</dd>
+      <dt>Caisse d’Épargne et Banque Populaire</dt>
+      <dd>Depuis la synthèse des comptes, <strong>Gérer</strong>, puis <strong>Télécharger les opérations</strong>. Choisis CSV et le séparateur « ; ». Pas de bouton Gérer ? Touche ton nom en haut à droite, <strong>Autres réglages</strong>, puis active les <strong>Fonctionnalités avancées</strong>.</dd>
+      <dt>La Banque Postale</dt>
+      <dd>Ouvre ton compte, touche <strong>Télécharger le détail</strong>, puis choisis <strong>Tableur CSV</strong>.</dd>
+      <dt>BoursoBank</dt>
+      <dd>Choisis ton compte et la période, touche <strong>Rechercher</strong>, puis <strong>Exporter en format CSV</strong> sous la liste.</dd>
+      <dt>BNP Paribas</dt>
+      <dd><strong>Comptes et contrats</strong>, choisis ton compte, ouvre le détail, puis <strong>Télécharger mes opérations</strong>.</dd>
+      <dt>LCL</dt>
+      <dd>Onglet <strong>Comptes</strong>, <strong>Synthèse</strong>, puis le téléchargement des opérations au format <strong>Excel, Lotus</strong>. Évite « Relevés et documents », qui ne donne que des PDF.</dd>
+      <dt>CIC et Crédit Mutuel</dt>
+      <dd>Ouvre ton compte, touche <strong>Téléchargement</strong>, puis choisis le format <strong>CSV</strong> (parfois rangé dans « Autres »).</dd>
+      <dt>Une autre banque ?</dt>
+      <dd>Cherche « Télécharger », « Exporter » ou « Historique des opérations ». Si tu ne trouves que des PDF, écris-moi à <a href="mailto:fantomes.audit@gmail.com">fantomes.audit@gmail.com</a> avec le nom de ta banque : je t’aide à trouver.</dd>
+    </dl>
+  </details>
   <p class="how"><strong>Ta banque donne un fichier par mois</strong> (Sumeria, par exemple) ? Choisis plusieurs mois à la fois, ou ajoute-les l’un après l’autre.</p>
   <p class="how" id="files" hidden><span id="filesl"></span> <button type="button" id="reset" style="font:inherit;color:var(--ink);background:none;border:0;padding:8px 0;text-decoration:underline;cursor:pointer">Recommencer à zéro</button></p>
   <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
