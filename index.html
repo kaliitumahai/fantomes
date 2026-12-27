@@ -33,7 +33,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,select:focus-visible,
 .g{display:block;overflow:visible}
 .roofs{display:block;width:100%;height:auto;position:absolute;left:0;bottom:-1px}
 @media(prefers-reduced-motion:no-preference){.float{animation:fl 5s ease-in-out infinite alternate}.float.b{animation-duration:6.5s;animation-delay:-3s}@keyframes fl{from{transform:translateY(5px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}}
-@media(prefers-reduced-motion:reduce){.btn,.pick{transition:none}}
+@media(prefers-reduced-motion:reduce){.btn,.pick,.bar{transition:none}}
 [hidden]{display:none!important}
 body{padding-bottom:88px}
 .in{max-width:1120px;margin:0 auto;padding:0 20px;position:relative}
@@ -43,13 +43,12 @@ body{padding-bottom:88px}
 .hero .roofs{min-width:900px}
 h1{font-size:clamp(2.35rem,10vw,4rem);padding-top:26px}
 .lead{font-size:1.18rem;margin-top:16px;color:#E8ECFF}
-.scene{position:relative;margin-top:122px}
-.moon{position:absolute;border-radius:50%;background:var(--mark);width:250px;height:250px;right:-34px;top:-118px}
+.scene{position:relative;margin-top:112px}
+.moon{position:absolute;border-radius:50%;background:var(--mark);width:220px;height:220px;right:-30px;top:-98px}
 .moon::before,.moon::after{content:"";position:absolute;border-radius:50%;background:#F4C52F}
 .moon::before{width:22%;height:22%;left:11%;top:20%}.moon::after{width:12%;height:12%;left:76%;top:26%}
-.peek{position:absolute;width:112px;right:54px;top:-92px}
+.peek{position:absolute;width:100px;right:50px;top:-84px}
 .stmt{position:relative;background:#fff;color:var(--ink);border-radius:22px;overflow:hidden;font-variant-numeric:tabular-nums;font-size:1rem;box-shadow:0 14px 0 rgba(20,24,69,.28)}
-.stmt .cap{padding:14px 18px 10px;color:var(--grey);font-size:.9rem}
 .row{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:8px;padding:11px 18px;align-items:center}
 .row .d{color:var(--grey);font-size:.9rem}
 .row .a{white-space:nowrap;font-weight:600}
@@ -57,9 +56,13 @@ h1{font-size:clamp(2.35rem,10vw,4rem);padding-top:26px}
 .row.ghost .d{color:var(--ink)}
 .row.ghost .a{font-weight:800}
 .row .n{display:flex;align-items:center;gap:7px}.row .n .g{width:21px;flex:none}
-.tot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:14px 18px;background:var(--ink);color:#fff;font-weight:700}
-.tot span:last-child{color:var(--mark);font-size:1.5rem;font-weight:800}
-.hero .btn{margin-top:38px}
+.stmt{padding-bottom:10px}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:8px;padding:12px 18px;background:var(--ink);color:#fff;font-weight:700;line-height:1.25}
+.tot span:last-child{flex:none;color:var(--mark);font-size:1.5rem;font-weight:800;line-height:1.05;text-align:right;white-space:nowrap}
+.tot small{display:block;font-size:.9rem;font-weight:700;margin-top:3px}
+.ok{list-style:none;padding:0;margin-top:20px;display:grid;gap:6px;font-size:1rem;font-weight:600}
+.ok li{display:flex;align-items:center;gap:9px}.ok svg{width:18px;flex:none}
+.hero .btn{margin-top:24px;padding-left:14px;padding-right:14px}
 .note{font-size:.95rem;text-align:center;margin-top:14px}
 section{padding:60px 0;position:relative}
 h2{font-size:clamp(2rem,8vw,2.9rem);margin-bottom:22px}
@@ -92,7 +95,9 @@ details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
 details p{margin:4px 0 12px;color:var(--grey)}
 footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line-height:2.3}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;box-shadow:0 -6px 24px rgba(20,24,69,.14);padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+.bar{transition:transform .2s,visibility .2s}.bar.off{transform:translateY(110%);visibility:hidden}
 .bar .btn{max-width:34rem;margin:0 auto;padding:13px 20px;min-height:52px}
+@media(max-width:374px){.hero .btn,.bar .btn{font-size:1rem}}
 @media(min-width:760px){
  .bar{display:none}body{padding-bottom:0}
  .in{padding:0 32px}
@@ -100,7 +105,7 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
  .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:clamp(28px,5vw,76px);grid-template-rows:auto auto auto auto 1fr}
  .grid>*{grid-column:1}.grid .scene{grid-column:2;grid-row:1/6;align-self:center;margin-top:130px}
  h1{font-size:clamp(2.6rem,5.2vw,4.1rem);padding-top:56px}
- .hero .btn{max-width:24rem;margin-top:30px}.hero .note{text-align:left;max-width:26rem}
+ .hero .btn{max-width:24rem;margin-top:30px}
  .moon{width:min(400px,38vw);height:min(400px,38vw);right:-70px;top:-150px}
  .peek{width:140px;top:-115px;right:70px}
  section{padding:88px 0}
@@ -117,22 +122,24 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
 <header class="hero sky"><div class="in">
   <div class="brand"><svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#fff"/><path d="M78 9C96 40 96 90 78 118C84 116 89 120 92 124C98 132 108 132 108 122V66C108 36 97 14 78 9Z" fill="#D5DCFF"/><ellipse cx="31" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="87" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="44" cy="58" rx="6.5" ry="10" fill="#141845"/><ellipse cx="74" cy="58" rx="6.5" ry="10" fill="#141845"/><circle cx="46.500" cy="54" r="2.4" fill="#fff"/><circle cx="76.500" cy="54" r="2.4" fill="#fff"/><path d="M48 76Q59 89 70 76" fill="none" stroke="#141845" stroke-width="5" stroke-linecap="round"/></svg>Fantômes</div>
   <div class="grid">
-  <h1>Tu paies des abonnements que tu n’utilises plus. On les retrouve.</h1>
-  <p class="lead">Un abonnement oublié à 9,99 € par mois, c’est 120 € par an. Trois, c’est 360 €. Sur un relevé, ça ne se voit pas.</p>
+  <h1>Tu paies des abonnements que tu n’utilises plus. On les retrouve.</h1>
+  <p class="lead">Dépose ton relevé de compte : tu vois tout de suite, et gratuitement, le prélèvement qui te coûte le plus cher.</p>
+
+  <a class="btn" href="/analyse.html">Analyser mon relevé gratuitement</a>
+  <ul class="ok">
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#FFD84D" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>Sans inscription ni carte bancaire</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#FFD84D" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton relevé reste sur ton appareil</li>
+  </ul>
 
   <div class="scene"><div class="moon"></div><svg class="g peek float" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#fff"/><path d="M78 9C96 40 96 90 78 118C84 116 89 120 92 124C98 132 108 132 108 122V66C108 36 97 14 78 9Z" fill="#D5DCFF"/><ellipse cx="31" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="87" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="44" cy="58" rx="6.5" ry="10" fill="#141845"/><ellipse cx="74" cy="58" rx="6.5" ry="10" fill="#141845"/><circle cx="46.500" cy="54" r="2.4" fill="#fff"/><circle cx="76.500" cy="54" r="2.4" fill="#fff"/><ellipse cx="59" cy="81" rx="6" ry="7.500" fill="#141845"/></svg>
-  <div class="stmt" role="img" aria-label="Exemple de relevé bancaire avec trois prélèvements oubliés surlignés">
-    <div class="cap">Exemple de relevé, octobre</div>
+  <div class="stmt" role="img" aria-label="Exemple de relevé bancaire avec trois abonnements oubliés surlignés, soit 514,56 € par an">
+    <div class="tot"><span>Exemple : 3 abonnements oubliés</span><span>514,56 €<small>par an</small></span></div>
     <div class="row"><span class="d">02/10</span><span>SUPERMARCHÉ</span><span class="a">−54,20</span></div>
     <div class="row ghost"><span class="d">05/10</span><span class="n">SALLE DE SPORT<svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#141845"/><circle cx="42" cy="58" r="10" fill="#FFD84D"/><circle cx="78" cy="58" r="10" fill="#FFD84D"/></svg></span><span class="a">−29,90</span></div>
     <div class="row"><span class="d">06/10</span><span>ESSENCE</span><span class="a">−61,00</span></div>
     <div class="row ghost"><span class="d">09/10</span><span class="n">APPLI MUSIQUE<svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#141845"/><circle cx="42" cy="58" r="10" fill="#FFD84D"/><circle cx="78" cy="58" r="10" fill="#FFD84D"/></svg></span><span class="a">−9,99</span></div>
     <div class="row ghost"><span class="d">12/10</span><span class="n">STOCKAGE CLOUD<svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#141845"/><circle cx="42" cy="58" r="10" fill="#FFD84D"/><circle cx="78" cy="58" r="10" fill="#FFD84D"/></svg></span><span class="a">−2,99</span></div>
-    <div class="tot"><span>Fantômes par an</span><span>514,56 €</span></div>
   </div></div>
-
-  <a class="btn" href="/analyse.html">Commencer, c’est gratuit</a>
-  <p class="note">1 minute, rien à payer. Ton relevé reste sur ton téléphone.</p>
   </div></div><svg class="roofs" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 120V74L60 46L120 74V60H190V88L250 58L310 88V50H380V92L450 60L520 92V66H600V40H650V84L720 52L790 84V62H860V90L930 58L1000 90V48H1070V80L1130 54L1200 80V120Z" fill="#3448D8"/><path d="M0 120V96H70V80L120 58L170 80V98H260V84H350V102L405 78L460 102H540V86H630V100L690 74L750 100H830V82H910V100H990L1045 76L1100 100V88H1200V120Z" fill="#1B2791"/><g fill="#FFD84D"><rect x="108" y="84" width="9" height="12" rx="2"/><rect x="124" y="84" width="9" height="12" rx="2"/><rect x="285" y="95" width="9" height="12" rx="2"/><rect x="312" y="95" width="9" height="12" rx="2"/><rect x="400" y="97" width="9" height="12" rx="2"/><rect x="565" y="97" width="9" height="12" rx="2"/><rect x="592" y="97" width="9" height="12" rx="2"/><rect x="684" y="94" width="9" height="12" rx="2"/><rect x="852" y="94" width="9" height="12" rx="2"/><rect x="878" y="94" width="9" height="12" rx="2"/><rect x="1040" y="95" width="9" height="12" rx="2"/><rect x="1140" y="100" width="9" height="12" rx="2"/></g></svg>
 </header>
 
@@ -194,6 +201,7 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
   </div>
 </footer>
 
-<div class="bar"><a class="btn" href="/analyse.html">Commencer, c’est gratuit</a></div>
+<div class="bar"><a class="btn" href="/analyse.html">Analyser mon relevé gratuitement</a></div>
+<script>(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('off',e[e.length-1].isIntersecting)}).observe(h)})()</script>
 </body>
 </html>
