@@ -102,12 +102,15 @@ footer{padding:26px 0 8px;font-size:.95rem;line-height:2.3;color:var(--grey);mar
 .opt{font:inherit;font-weight:700;font-size:1.1rem;text-align:left;background:#fff;color:var(--ink);border:0;border-radius:20px;padding:17px 22px;min-height:62px;cursor:pointer;box-shadow:0 5px 0 rgba(20,24,69,.35)}
 .opt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(20,24,69,.35)}
 @media(hover:hover){.opt:hover{background:var(--mark)}}
+.exl{margin-top:16px;position:relative;z-index:1;text-align:center}.exl a{display:inline-block;padding:10px 0;font-weight:700}
+.demo .safe,.demo .pickwrap,.demo .exl,.demo .guide,.demo .wrap>.how,.demo #buy,.demo #locked{display:none}
 #result{padding-top:32px}
 ul.chk{list-style:none;padding:0}
 ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
 @media(min-width:760px){.dep{padding-bottom:140px}}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<script>if(/^\/exemple\/?$/.test(location.pathname)){document.documentElement.className="demo";document.title="Exemple d’audit — Fantômes"}</script>
 </head>
 <body>
 <main class="wrap">
@@ -120,7 +123,8 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
   <div class="pickwrap">
     <span class="pick">Choisir mon relevé (CSV)</span>
     <input id="f" type="file" multiple aria-label="Choisir un ou plusieurs relevés au format CSV">
-  </div><svg class="roofs" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 120V74L60 46L120 74V60H190V88L250 58L310 88V50H380V92L450 60L520 92V66H600V40H650V84L720 52L790 84V62H860V90L930 58L1000 90V48H1070V80L1130 54L1200 80V120Z" fill="#3448D8"/><path d="M0 120V96H70V80L120 58L170 80V98H260V84H350V102L405 78L460 102H540V86H630V100L690 74L750 100H830V82H910V100H990L1045 76L1100 100V88H1200V120Z" fill="#1B2791"/><g fill="#FFD84D"><rect x="108" y="84" width="9" height="12" rx="2"/><rect x="124" y="84" width="9" height="12" rx="2"/><rect x="285" y="95" width="9" height="12" rx="2"/><rect x="312" y="95" width="9" height="12" rx="2"/><rect x="400" y="97" width="9" height="12" rx="2"/><rect x="565" y="97" width="9" height="12" rx="2"/><rect x="592" y="97" width="9" height="12" rx="2"/><rect x="684" y="94" width="9" height="12" rx="2"/><rect x="852" y="94" width="9" height="12" rx="2"/><rect x="878" y="94" width="9" height="12" rx="2"/><rect x="1040" y="95" width="9" height="12" rx="2"/><rect x="1140" y="100" width="9" height="12" rx="2"/></g></svg></div>
+  </div>
+  <p class="exl">Pas de relevé sous la main ? <a href="/exemple">Voir un exemple</a></p><svg class="roofs" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 120V74L60 46L120 74V60H190V88L250 58L310 88V50H380V92L450 60L520 92V66H600V40H650V84L720 52L790 84V62H860V90L930 58L1000 90V48H1070V80L1130 54L1200 80V120Z" fill="#3448D8"/><path d="M0 120V96H70V80L120 58L170 80V98H260V84H350V102L405 78L460 102H540V86H630V100L690 74L750 100H830V82H910V100H990L1045 76L1100 100V88H1200V120Z" fill="#1B2791"/><g fill="#FFD84D"><rect x="108" y="84" width="9" height="12" rx="2"/><rect x="124" y="84" width="9" height="12" rx="2"/><rect x="285" y="95" width="9" height="12" rx="2"/><rect x="312" y="95" width="9" height="12" rx="2"/><rect x="400" y="97" width="9" height="12" rx="2"/><rect x="565" y="97" width="9" height="12" rx="2"/><rect x="592" y="97" width="9" height="12" rx="2"/><rect x="684" y="94" width="9" height="12" rx="2"/><rect x="852" y="94" width="9" height="12" rx="2"/><rect x="878" y="94" width="9" height="12" rx="2"/><rect x="1040" y="95" width="9" height="12" rx="2"/><rect x="1140" y="100" width="9" height="12" rx="2"/></g></svg></div>
   <p class="how">Dans l’espace client de ta banque, cherche « télécharger mes opérations » au format CSV, sur 3 à 12 mois. Plus la période est longue, plus le résultat est fiable.</p>
   <details class="guide" id="guide">
     <summary>Comment récupérer mon relevé CSV ? Le guide par banque</summary>
@@ -606,15 +610,16 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     signs:"Dans ce fichier, je n’arrive pas à distinguer tes dépenses de tes rentrées d’argent. Essaie un export avec les colonnes « Débit » et « Crédit », ou des montants négatifs pour les dépenses.",
     none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète. Si ta banque donne un fichier par mois, ajoute les autres mois avec le même bouton."
   };
-  var GIFT=/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
+  var DEMO=document.documentElement.className==="demo",GIFT=!DEMO&&/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function letter(x){
     var m=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
     return "[Ton prénom et ton nom]\n[Ton adresse]\n\n"+x.label+"\nService clients\n\nLe [date]\n\nObjet : résiliation de mon abonnement\nNuméro de client ou de contrat : [à compléter]\n\nMadame, Monsieur,\n\nPar la présente, je vous informe de ma décision de résilier mon abonnement "+x.label+", pour lequel un montant de "+m+" est prélevé sur mon compte.\n\nJe vous demande de mettre fin à ce contrat dans les délais prévus par vos conditions générales, de cesser tout prélèvement à partir de cette date et de m’envoyer une confirmation écrite de la résiliation.\n\nVeuillez agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Signature]";
   }
-  function showFull(it,tot,cur){
+  function showFull(it,tot,cur,demo){
     $("locked").hidden=true;$("buy").hidden=true;$("stick").hidden=true;
     var h='<h2>Ton audit complet</h2><p class="small">Merci ! Repère ceux que tu n’utilises plus. Attention, un prélèvement régulier n’est pas forcément oublié.</p>';
+    if(demo)h='<h2>Ce que montre l’audit complet</h2><p>Avec ton relevé, le total et le prélèvement le plus coûteux sont gratuits. Cette liste et les lettres font partie de l’audit complet, à 19 € une seule fois.</p><p class="small" style="margin:10px 0">Touche une ligne pour voir sa lettre de résiliation.</p>';
     it.forEach(function(x,i){
       var f=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
       h+='<details style="border-bottom:1px solid var(--line);padding:12px 0"><summary style="display:flex;justify-content:space-between;gap:10px;cursor:pointer"><span><b>'+(i+1)+'. '+esc(x.label)+'</b><br><span class="small">'+f+', vu '+x.count+' fois</span></span><b style="white-space:nowrap">'+fmt(x.annual,x.cur)+' / an</b></summary>'+
@@ -623,13 +628,14 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
         '<button type="button" class="btn" style="margin-top:10px" data-l="lt'+i+'">Copier la lettre</button></details>';
     });
     h+='<div class="price" style="margin-top:22px"><div class="big">'+fmt(tot,cur)+'</div><p>par an au total'+(it.some(function(x){return x.cur!==cur})?', sans compter les prélèvements dans une autre devise':'')+'. Chaque abonnement que tu résilies, c’est autant de récupéré.</p></div>';
+    if(demo)h+='<div class="card"><h2>À ton tour</h2><p>Dépose ton relevé et découvre gratuitement ton prélèvement le plus coûteux. Ton relevé reste sur ton appareil.</p><a class="btn" style="margin-top:16px" href="/analyse.html">Analyser mon relevé gratuitement</a></div>';
     // L'e-mail d'avis ne contient aucune donnée du relevé.
     var avis="mailto:audit.fantomes@outlook.com?subject="+encodeURIComponent("Mon avis sur Fantômes")+"&body="+encodeURIComponent("Bonjour,\r\n\r\nCe que l’audit m’a permis de trouver :\r\n\r\n\r\nCe que j’en ai pensé, en bien ou en moins bien :\r\n\r\n\r\nMon prénom :\r\n\r\nPublication sur le site avec mon prénom, en précisant que l’audit m’a été offert (oui ou non) :\r\n");
-    h+='<div class="card"><h2>Ton avis m’aide</h2><p>Dis-moi ce que tu as trouvé et ce que tu en as pensé, même si tout n’était pas parfait.</p><a class="btn" style="margin-top:16px" href="'+esc(avis)+'">Laisser un avis</a><p class="small" style="margin-top:14px">Le bouton ouvre un e-mail à compléter. Rien de ton relevé n’y est ajouté, et je ne publie rien sans ton accord. Si rien ne s’ouvre, écris à <span style="overflow-wrap:anywhere">audit.fantomes@outlook.com</span>.</p></div>';
+    if(!demo)h+='<div class="card"><h2>Ton avis m’aide</h2><p>Dis-moi ce que tu as trouvé et ce que tu en as pensé, même si tout n’était pas parfait.</p><a class="btn" style="margin-top:16px" href="'+esc(avis)+'">Laisser un avis</a><p class="small" style="margin-top:14px">Le bouton ouvre un e-mail à compléter. Rien de ton relevé n’y est ajouté, et je ne publie rien sans ton accord. Si rien ne s’ouvre, écris à <span style="overflow-wrap:anywhere">audit.fantomes@outlook.com</span>.</p></div>';
     var el=$("full");el.innerHTML=h;el.hidden=false;
     el.querySelectorAll("button[data-l]").forEach(function(b){b.addEventListener("click",function(){var t=$(b.getAttribute("data-l"));t.select();var done=function(){b.textContent="Lettre copiée ✓"};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(done,function(){document.execCommand("copy");done()});else{document.execCommand("copy");done()}})});
   }
-  if(GIFT){var hh=$("h1");if(hh){hh.textContent="Ton audit complet t’attend.";var nb=document.createElement("p");nb.className="safe";nb.innerHTML="<strong>C’est débloqué.</strong> Dépose ton relevé : tous tes prélèvements réguliers et une lettre de résiliation pour chacun vont s’afficher ici.";hh.parentNode.insertBefore(nb,hh.nextSibling);var ld=document.querySelector(".lead");if(ld)ld.hidden=true}}
+  if(GIFT){var hh=$("h1");if(hh){hh.textContent="Ton audit complet t’attend.";var nb=document.createElement("p");nb.className="safe";nb.innerHTML="<strong>C’est débloqué.</strong> Dépose ton relevé : tous tes prélèvements réguliers et une lettre de résiliation pour chacun vont s’afficher ici.";hh.parentNode.insertBefore(nb,hh.nextSibling);var ld=document.querySelector(".lead");if(ld)ld.hidden=true;document.querySelector(".exl").hidden=true}}
   function msg(k){$("diag").hidden=true;var m=$("msg");m.textContent=MSG[k]||k;m.hidden=false;$("res").hidden=true;$("stick").hidden=true}
   // La devise n'est à choisir que si le fichier ne la donne pas ligne par ligne.
   function showCur(r){
@@ -702,6 +708,25 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
   $("cur").addEventListener("change",function(){
     chosen=this.value;if(loaded.length)render(run(loaded),true);
   });
+  // Page /exemple : un relevé inventé de six mois, lu par la même analyse que les vrais.
+  if(DEMO){
+    var now=new Date(),csv="Date;Libellé;Débit;Crédit\n",two=function(n){return (n<10?"0":"")+n};
+    for(var k=5;k>=0;k--){
+      [[2,"CARTE SUPERMARCHE",[54.2,71.35,48.9,88.15,63.4,97.05][k]],[3,"PRLV SEPA LOYER",620],[5,"PRLV SEPA SALLE SPORT",29.9],[6,"CARTE ESSENCE",[61,45.5,72.3,38.2,55.8,83.6][k]],[9,"PRLV SEPA APPLI MUSIQUE",9.99],[12,"PRLV SEPA STOCKAGE CLOUD",2.99],[15,"PRLV SEPA ELECTRICITE",58],[28,"VIREMENT SALAIRE",-1650]].forEach(function(l){
+        var d=new Date(now.getFullYear(),now.getMonth()-1-k,l[0]),m=Math.abs(l[2]).toFixed(2).replace(".",",");
+        csv+=two(l[0])+"/"+two(d.getMonth()+1)+"/"+d.getFullYear()+";"+l[1]+";"+(l[2]>0?m+";":";"+m)+"\n";
+      });
+    }
+    var ex=window.Fantomes.analyse(csv,{chosen:"EUR",dflt:"EUR"});
+    $("h1").textContent="Voici un exemple d’audit.";
+    document.querySelector(".lead").textContent="Ce relevé est inventé, mais l’analyse est la vraie. Voici ce qu’elle y trouve.";
+    render(ex,true);
+    $("curbox").hidden=true;
+    document.querySelector(".ghost .small").textContent="Le prélèvement régulier le plus coûteux";
+    $("period").textContent="Ce relevé inventé couvre 6 mois.";
+    showFull(ex.items,ex.items.reduce(function(s,x){return s+x.annual},0),"EUR",true);
+    var sb=$("stick").querySelector("a");sb.href="/analyse.html";sb.textContent="Analyser mon relevé gratuitement";$("stick").hidden=false;
+  }
   $("f").addEventListener("change",function(){
     var input=this,files=[].slice.call(input.files||[]);if(!files.length)return;
     Promise.all(files.map(readFile)).then(function(rs){

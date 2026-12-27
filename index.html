@@ -60,7 +60,8 @@ h1{font-size:clamp(2.35rem,10vw,4rem);padding-top:26px}
 .tot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:8px;padding:12px 18px;background:var(--ink);color:#fff;font-weight:700;line-height:1.25}
 .tot span:last-child{flex:none;color:var(--mark);font-size:1.5rem;font-weight:800;line-height:1.05;text-align:right;white-space:nowrap}
 .tot small{display:block;font-size:.9rem;font-weight:700;margin-top:3px}
-.ok{list-style:none;padding:0;margin-top:20px;display:grid;gap:6px;font-size:1rem;font-weight:600}
+.ex{display:block;text-align:center;font-weight:700;padding:11px 0;margin-top:9px;text-underline-offset:4px}
+.ok{list-style:none;padding:0;margin-top:6px;display:grid;gap:6px;font-size:1rem;font-weight:600}
 .ok li{display:flex;align-items:center;gap:9px}.ok svg{width:18px;flex:none}
 .hero .btn{margin-top:24px;padding-left:14px;padding-right:14px}
 .note{font-size:.95rem;text-align:center;margin-top:14px}
@@ -102,10 +103,10 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
  .bar{display:none}body{padding-bottom:0}
  .in{padding:0 32px}
  .hero{padding-bottom:150px}
- .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:clamp(28px,5vw,76px);grid-template-rows:auto auto auto auto 1fr}
- .grid>*{grid-column:1}.grid .scene{grid-column:2;grid-row:1/6;align-self:center;margin-top:130px}
+ .grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:clamp(28px,5vw,76px);grid-template-rows:auto auto auto auto auto 1fr}
+ .grid>*{grid-column:1}.grid .scene{grid-column:2;grid-row:1/7;align-self:center;margin-top:130px}
  h1{font-size:clamp(2.6rem,5.2vw,4.1rem);padding-top:56px}
- .hero .btn{max-width:24rem;margin-top:30px}
+ .hero .btn,.ex{max-width:24rem}.hero .btn{margin-top:30px}
  .moon{width:min(400px,38vw);height:min(400px,38vw);right:-70px;top:-150px}
  .peek{width:140px;top:-115px;right:70px}
  section{padding:88px 0}
@@ -126,6 +127,7 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
   <p class="lead">Dépose ton relevé de compte : tu vois tout de suite, et gratuitement, le prélèvement qui te coûte le plus cher.</p>
 
   <a class="btn" href="/analyse.html">Analyser mon relevé gratuitement</a>
+  <a class="ex" href="/exemple">Voir un exemple d’abord</a>
   <ul class="ok">
     <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#FFD84D" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>Sans inscription ni carte bancaire</li>
     <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.500l4 4 8-9" fill="none" stroke="#FFD84D" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>Ton relevé reste sur ton appareil</li>
@@ -201,7 +203,7 @@ footer{background:var(--roof);color:#DDE3FF;padding:30px 0;font-size:.95rem;line
   </div>
 </footer>
 
-<div class="bar"><a class="btn" href="/analyse.html">Analyser mon relevé gratuitement</a></div>
-<script>(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('off',e[e.length-1].isIntersecting)}).observe(h)})()</script>
+<div class="bar off"><a class="btn" href="/analyse.html">Analyser mon relevé gratuitement</a></div>
+<script>(function(){var b=document.querySelector('.bar'),h=document.querySelector('.hero .btn');if(!window.IntersectionObserver){b.classList.remove('off');return}new IntersectionObserver(function(e){b.classList.toggle('off',e[e.length-1].isIntersecting)}).observe(h)})()</script>
 </body>
 </html>
