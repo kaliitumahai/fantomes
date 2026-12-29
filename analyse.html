@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dépose ton relevé, vois ton premier fantôme — Fantômes</title>
+<link rel="alternate" hreflang="fr" href="https://auditfantomes.fr/analyse.html"><link rel="alternate" hreflang="en" href="https://auditfantomes.fr/en/analysis.html"><link rel="alternate" hreflang="x-default" href="https://auditfantomes.fr/en/analysis.html">
 <link rel="manifest" href="/manifest.json" id="manifeste">
 <link rel="icon" type="image/png" sizes="192x192" href="/icone-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Fantômes">
+<script>/* Stripe ramène toujours ici après le paiement : on rend sa langue à la personne. */
+(function(){var l="",paid=/[?&]acces=/.test(location.search);try{l=sessionStorage.getItem("langue")||"";if(!paid)sessionStorage.setItem("langue","fr")}catch(e){}
+if(paid&&(l==="en"||(!l&&!(navigator.languages||[navigator.language]).some(function(x){return /^fr/i.test(x)}))))location.replace("/en/analysis.html"+location.search)})()</script>
 <script>/* Page débloquée : sans manifeste, l’icône ajoutée à l’écran d’accueil garde l’accès payé. */if(/[?&]acces=/.test(location.search))document.getElementById("manifeste").remove()</script>
 <meta name="description" content="Dépose ton relevé bancaire : il est lu dans ton navigateur, jamais envoyé. Vois tout de suite tes prélèvements réguliers.">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Fantômes">
@@ -46,6 +50,7 @@ h2{font-size:1.75rem;margin-bottom:14px}
 .top{display:flex;justify-content:space-between;align-items:center;padding-block:12px;min-height:64px}
 .top a{font-weight:800;text-decoration:none;padding:10px 0}
 .top .brand{display:flex;align-items:center;gap:8px;font-size:1.2rem;margin-left:auto}.top .g{width:25px}
+.top a.lang{font-size:1rem;margin-left:18px;text-decoration:underline}
 .back{background:none;border:0;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:12px 0;min-height:48px}
 .lead{color:#E8ECFF;margin-top:14px;font-size:1.12rem}
 .safe{border-radius:18px;background:var(--roof);color:#fff;padding:16px 18px;margin-top:20px;font-size:1.02rem}
@@ -114,7 +119,7 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
 </head>
 <body>
 <main class="wrap">
-  <div class="sky dep"><div class="top"><a href="/">← Retour</a><a class="brand" href="/"><svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#fff"/><path d="M78 9C96 40 96 90 78 118C84 116 89 120 92 124C98 132 108 132 108 122V66C108 36 97 14 78 9Z" fill="#D5DCFF"/><ellipse cx="31" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="87" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="44" cy="58" rx="6.5" ry="10" fill="#141845"/><ellipse cx="74" cy="58" rx="6.5" ry="10" fill="#141845"/><circle cx="46.500" cy="54" r="2.4" fill="#fff"/><circle cx="76.500" cy="54" r="2.4" fill="#fff"/><path d="M48 76Q59 89 70 76" fill="none" stroke="#141845" stroke-width="5" stroke-linecap="round"/></svg>Fantômes</a></div>
+  <div class="sky dep"><div class="top"><a href="/">← Retour</a><a class="brand" href="/"><svg class="g" viewBox="0 0 120 134" aria-hidden="true"><path d="M60 6C28 6 12 32 12 66V122C12 132 22 132 28 124C34 116 42 116 48 126C53 134 67 134 72 126C78 116 86 116 92 124C98 132 108 132 108 122V66C108 32 92 6 60 6Z" fill="#fff"/><path d="M78 9C96 40 96 90 78 118C84 116 89 120 92 124C98 132 108 132 108 122V66C108 36 97 14 78 9Z" fill="#D5DCFF"/><ellipse cx="31" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="87" cy="74" rx="7" ry="4.500" fill="#FF9DC1"/><ellipse cx="44" cy="58" rx="6.5" ry="10" fill="#141845"/><ellipse cx="74" cy="58" rx="6.5" ry="10" fill="#141845"/><circle cx="46.500" cy="54" r="2.4" fill="#fff"/><circle cx="76.500" cy="54" r="2.4" fill="#fff"/><path d="M48 76Q59 89 70 76" fill="none" stroke="#141845" stroke-width="5" stroke-linecap="round"/></svg>Fantômes</a><a class="lang" id="lang" href="/en/analysis.html" hreflang="en" lang="en">English</a></div>
 
   <h1 id="h1" tabindex="-1">Dépose ton relevé, vois ton premier fantôme.</h1>
   <p class="lead">Je repère les prélèvements qui reviennent chaque mois, et je te montre le plus coûteux. C’est gratuit.</p>
@@ -278,14 +283,17 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     if(m&&monthNo(m[1]))return mkDate(+m[3],monthNo(m[1]),+m[2]);
     return null;
   }
+  // Si toutes les dates sont ambiguës (05/06), on suit la région de l'appareil.
+  var prefUS=false;
   function isUS(rows){
-    var us=false;
+    var us=false,seen=false;
     for(var i=0;i<rows.length;i++)for(var j=0;j<rows[i].length;j++){
       var m=rows[i][j].trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-]\d{2,4}(?!\d)/);
+      if(m)seen=true;
       if(m&&+m[1]>12)return false;
       if(m&&+m[2]>12)us=true;
     }
-    return us;
+    return us||(seen&&prefUS);
   }
   // Devises en circulation (codes ISO 4217).
   var ISO='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG'.split(' ');
@@ -382,16 +390,16 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
       if(m.amount<0){
         m.debit=pick([/^debit|montant.*debit|debit.*(eur|montant|amount)/,/^(depenses?|sorties?|retraits?)\b/,/paid out|money out|withdraw|outflow/]);
         m.credit=pick([/credit/,/^(recettes?|entrees?|depots?)\b/,/paid in|money in|deposit|inflow/]);
-        if(m.debit<0)m.amount=pick([/^(montant|amount|somme)$/,/montant|amount|somme/,/^(valeur|value|total|prix)\b/]);
+        if(m.debit<0)m.amount=pick([/^(montant|amount|somme)$/,/montant|amount|somme/,/^(cad|usd)\$$/,/^(valeur|value|total|prix)\b/]);
       } else m.debit=m.credit=-1;
-      m.label=pick([/libelle|description|intitule|label/,/marchand|merchant|payee|partner name|beneficiaire|contrepartie|counterparty|tiers/,/motif|communication|objet|details?\b/,/^(operation|transaction|nature|nom|name|titre|title)s?$/,/operation/]);
+      m.label=pick([/libelle|description|intitule|label/,/marchand|merchant|payee|partner name|beneficiaire|contrepartie|counterparty|tiers/,/motif|communication|objet|memo|narrative|details?\b/,/^(operation|transaction|nature|nom|name|titre|title)s?$/,/operation/]);
       m.width=c.length;
       if(m.debit>=0||m.amount>=0)maps.push(m);
     }
     return maps.slice(0,5);
   }
   // Colonne qui indique le sens de l'opération : D/C, Débit/Crédit, -/+
-  var OUT=/^(d|db|debit|debite|-|sortie|sortant|depense|out|outgoing|outcome|expense|envoye|sent)$/,IN=/^(c|cr|credit|credite|\+|entree|entrant|recette|revenu|in|incoming|income|recu|received)$/;
+  var OUT=/^(d|db|debit|debite|-|sortie|sortant|depense|out|outgoing|outcome|expense|envoye|sent|purchase|sale|withdrawal|direct debit|dd|deb)$/,IN=/^(c|cr|credit|credite|\+|entree|entrant|recette|revenu|in|incoming|income|recu|received|deposit|refund|return|payment|direct credit|fpi|bgc)$/;
   function findSense(rows,from){
     var w=rows.reduce(function(a,r){return Math.max(a,r.length)},0);
     for(var j=0;j<w;j++){
@@ -401,7 +409,7 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     }
     return -1;
   }
-  var PREFIX=/\b(PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE|XPF|FCFP|CFP|FCFA|XOF|XAF|CHF|USD|GBP|CAD)\b/g;
+  var PREFIX=/\b(DIRECT DEBIT|DEBIT CARD|PAYMENT TO|AUTHORIZED ON|STANDING ORDER|BILL PAYMENT|RECURRING|PURCHASE|CHECKCARD|AUTOPAY|CARD|POS|ACH|PPD|PYMT|PMT|DD|PRLV|PRELEVEMENT|PRELEV|SEPA|PAIEMENT|PAIEMENTS|PAR|CARTE|CB|ACHAT|VIR|VIREMENT|INST|DE|DU|LA|LE|LES|EUR|REF|MANDAT|ECHEANCE|FACTURE|FACT|NO|DATE|PAYMENT|DEBIT|DIFFERE|XPF|FCFP|CFP|FCFA|XOF|XAF|CHF|USD|GBP|CAD)\b/g;
   function norm(raw){
     var s=String(raw).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     s=s.replace(/\d{1,2}[\/.\-]\d{1,2}([\/.\-]\d{2,4})?/g,' ').replace(PREFIX,' ').replace(/[0-9]+/g,' ').replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
@@ -416,7 +424,9 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     var n=norm(raw).split(' ').filter(function(x){return x.length>=2}).slice(0,4);
     return n.map(function(w){return w.charAt(0)+w.slice(1).toLowerCase()}).join(' ')||'Prélèvement';
   }
-  var ESS=/\b(LOYER|IMPOT|IMPOTS|DGFIP|TRESOR|URSSAF|CAF|CPAM|MUTUELLE|PRET|CREDIT IMMO|EDF|ENGIE|ELECTRICITE|ENERGIE|TOTALENERGIES|GAZ|EAU|SYNDIC|COPROPRIETE|CRECHE|CANTINE|ECOLE|SALAIRE)\b|\bASSUR/;
+  var ESS=/\b(LOYER|IMPOT|IMPOTS|DGFIP|TRESOR|URSSAF|CAF|CPAM|MUTUELLE|PRET|CREDIT IMMO|EDF|ENGIE|ELECTRICITE|ENERGIE|TOTALENERGIES|GAZ|EAU|SYNDIC|COPROPRIETE|CRECHE|CANTINE|ECOLE|SALAIRE|RENT|MORTGAGE|TAX|HMRC|IRS|ELECTRIC|ELECTRICITY|ENERGY|WATER|UTILITY|UTILITIES|LOAN|SCHOOL|TUITION|CHILDCARE|DAYCARE|NURSERY|HOA|CREDIT CRD|EPAYMENT)\b|\bASSUR|\bINSUR/;
+  // Relevé de carte de crédit (Amex, Apple Card…) : les achats y sont positifs et le remboursement de la carte négatif.
+  var CARDPAY=/payment.{0,12}thank you|thank you.{0,12}payment|autopay payment|payment received|online payment|mobile payment|ach deposit|paiement.{0,12}merci/i;
   function median(a){var s=a.slice().sort(function(x,y){return x-y}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
   var DAY=86400000;
 
@@ -450,6 +460,15 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     });
     var dec=decSep(cells),hint=null;
     (map?amt.map(function(k){return rows[map.idx][k]}):[]).concat(cells.filter(function(c){return money(c,!!map)})).some(function(c){return hint=likely(c)});
+    var flip=false;
+    if(map&&map.debit<0){
+      var pos=0,neg=0,pay=0,posPay=0;
+      rows.slice(from).forEach(function(r){
+        var v=parseNum(r[map.amount],{any:true,dec:dec,cur:fileCur||hint||dflt}),p=CARDPAY.test(r.join(' '));
+        if(v>0){pos++;if(p)posPay++}else if(v<0){neg++;if(p)pay++}
+      });
+      flip=pay>0&&!posPay&&pos>neg;
+    }
     for(var i=from;i<rows.length;i++){
       var r=rows[i],di=-1,label='',out=null,v=null,vc=null,j;
       if(map&&map.date>=0)di=parseDate(r[map.date],us,end)?map.date:-1;
@@ -474,12 +493,13 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
         }
         if(v!=null){
           amounts++;
-          if(sense>=0&&v>0&&OUT.test(plain(r[sense])))v=-v;
+          if(flip)v=-v;
+          else if(sense>=0&&v>0&&OUT.test(plain(r[sense])))v=-v;
           if(v<0){out=-v;sawNeg=true}
         }
       }
       var sure=vc||rowCur;
-      if(out&&label&&!/^\s*virement interne/i.test(label))tx.push({date:parseDate(r[di],us,end),raw:label,label:merchant(label),amount:out,cur:sure||chosen||fileCur||hint||dflt,sure:!!sure,known:!!(sure||fileCur)});
+      if(out&&label&&!/^\s*(virement interne|(online |internal |mobile )?(banking )?transfer to\b)/i.test(label))tx.push({date:parseDate(r[di],us,end),raw:label,label:merchant(label),amount:out,cur:sure||chosen||fileCur||hint||dflt,sure:!!sure,known:!!(sure||fileCur)});
     }
     return {tx:tx,amounts:amounts,sawNeg:sawNeg,mapped:!!map};
   }
@@ -521,7 +541,7 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
   }
 
   function analyse(input,opt){
-    opt=opt||{};
+    opt=opt||{};prefUS=!!opt.us;
     var texts=[].concat(input),tx=[],bad=null,dflt=opt.dflt||'EUR';
     texts.forEach(function(text,fi){
       var x=read(text,opt.chosen,dflt);
@@ -611,6 +631,9 @@ ul.chk li{padding:14px 0;border-bottom:2px solid var(--line)}
     none:"Je n’ai trouvé aucun prélèvement qui revient à intervalle régulier. Il faut au moins deux mois de relevé pour qu’un prélèvement se répète. Si ta banque donne un fichier par mois, ajoute les autres mois avec le même bouton."
   };
   var DEMO=document.documentElement.className==="demo",GIFT=!DEMO&&/(?:\?|&)acces=fantome-cadeau(?:&|$)/i.test(location.search);
+  // L'autre langue garde l'exemple ou l'accès payé.
+  $("lang").href=DEMO?"/en/example":"/en/analysis.html"+location.search;
+  $("lang").addEventListener("click",function(){try{sessionStorage.setItem("langue","en")}catch(e){}});
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function letter(x){
     var m=x.freq==="mois"?fmt(x.amount,x.cur)+" par mois":fmt(x.amount,x.cur)+" par an";
